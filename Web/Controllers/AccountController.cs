@@ -30,7 +30,10 @@ namespace Web.Controllers
             var response = await authApiClient.RegisterAsync(dto);
 
             if (response.IsSuccess)
+            {
+                TempData["Notification"] = "Registration successful! Please sign in to continue.";
                 return RedirectToAction("Login", "Account");
+            }
 
             if (response.Errors is not null && response.Errors.Any())
             {
@@ -111,7 +114,8 @@ namespace Web.Controllers
             }
 
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-
+            
+            TempData["Notification"] = "You have been successfully logged out.";
             return RedirectToAction("Index", "Home");
         }
     }

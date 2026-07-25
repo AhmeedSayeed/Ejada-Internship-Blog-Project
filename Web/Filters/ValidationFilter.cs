@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace Web.Filters
 {
@@ -35,7 +36,7 @@ namespace Web.Filters
 
                         var viewResult = new ViewResult
                         {
-                            ViewData = controller?.ViewData,
+                            ViewData = new ViewDataDictionary(controller?.ViewData),
                             TempData = controller?.TempData
                         };
 
