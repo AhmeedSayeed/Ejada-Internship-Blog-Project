@@ -73,7 +73,7 @@ namespace API.Api.Controllers
                 };
             }
 
-            return Ok(result.Value);
+            return Ok(new ProfileImageResponseDto { Url = result.Value });
         }
 
         // GET api/<UsersController>/5

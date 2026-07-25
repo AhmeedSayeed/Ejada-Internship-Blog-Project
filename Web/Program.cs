@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Web.ApiClients;
 using Web.Filters;
+using Web.Handlers;
 using Web.Mappings;
 
 namespace Web
@@ -37,12 +38,22 @@ namespace Web
 
             builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
+
             var apiBaseUrl = builder.Configuration.GetValue<string>("ApiSettings:BaseUrl");
 
             builder.Services.AddHttpClient<IAuthApiClient, AuthApiClient>(client =>
             {
                 client.BaseAddress = new Uri(apiBaseUrl!);
             });
+
+            builder.Services.AddHttpClient<IUserProfileApiClient, UserProfileApiClient>(client =>
+            {
+                client.BaseAddress = new Uri(apiBaseUrl!);
+            })
+            .AddHttpMessageHandler<ApiAuthHandler>();
+
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddTransient<ApiAuthHandler>();
 
             var app = builder.Build();
 

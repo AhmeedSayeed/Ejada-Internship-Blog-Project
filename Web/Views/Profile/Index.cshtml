@@ -1,0 +1,83 @@
+@model MyProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+
+<div class="profile-page">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="banner banner-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="banner banner-error">@TempData["ErrorMessage"]</div>
+    }
+
+    <section class="profile-header">
+        <div class="avatar">
+            @if (!string.IsNullOrEmpty(Model.ProfileImageUrl))
+            {
+                <img src="@Model.ProfileImageUrl" alt="@Model.UserName" />
+            }
+            else
+            {
+                <span class="avatar-initial">@Model.UserName.Substring(0, 1).ToUpper()</span>
+            }
+        </div>
+
+        <div class="profile-identity">
+            <p class="eyebrow">Member since @Model.CreatedAt.ToString("MMMM yyyy")</p>
+            <h1 class="text-h1">@Model.UserName</h1>
+            <p class="profile-email">@Model.Email</p>
+
+            @if (!string.IsNullOrEmpty(Model.Bio))
+            {
+                <p class="profile-bio">@Model.Bio</p>
+            }
+            else
+            {
+                <p class="profile-bio profile-bio-empty">No biography yet.</p>
+            }
+
+            <a class="btn btn-primary" asp-controller="Profile" asp-action="Edit">Edit profile</a>
+        </div>
+    </section>
+
+    <section class="profile-posts">
+        <h2 class="text-h2">Recent posts</h2>
+
+        @if (Model.Posts != null && Model.Posts.Any())
+        {
+            <ul class="post-list">
+                @foreach (var post in Model.Posts)
+                {
+                    <li class="post-list-item">
+                        <div class="post-list-main">
+                            <h3 class="text-h3">@post.Title</h3>
+                            <p class="post-meta">
+                                @if (!string.IsNullOrEmpty(post.Category))
+                                {
+                                    <span>@post.Category</span>
+                                    <span class="post-meta-sep">&middot;</span>
+                                }
+                                <span>Updated @post.LastUpdateAt.ToString("MMM d, yyyy")</span>
+                            </p>
+                        </div>
+                        <div class="post-list-stats">
+                            <span title="Average rating">&#9733; @post.AvgRating.ToString("0.0")</span>
+                            <span title="Views">@post.ViewCount views</span>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="empty-state">You haven't published anything yet.</p>
+        }
+    </section>
+
+</div>

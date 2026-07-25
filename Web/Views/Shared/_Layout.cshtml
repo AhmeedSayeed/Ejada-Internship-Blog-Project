@@ -24,6 +24,7 @@
                     <a class="press-nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                     @if (User.Identity is not null && User.Identity.IsAuthenticated)
                     {
+                        <a class="press-nav-link" asp-area="" asp-controller="Profile" asp-action="Index">My Profile</a>
                         <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                             <button type="submit" class="press-nav-link">Logout</button>
                         </form>
@@ -39,6 +40,12 @@
     </header>
     <div class="container press-main-container">
         <main role="main">
+            @if (TempData["Notification"] != null)
+            {
+                <div class="press-notification">
+                    @TempData["Notification"]
+                </div>
+            }
             @RenderBody()
         </main>
     </div>

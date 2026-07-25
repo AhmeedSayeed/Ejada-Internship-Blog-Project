@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Web.ApiClients
 {
-    public class AuthApiClient(HttpClient httpClient) : IAuthApiClient
+    public class AuthApiClient(HttpClient httpClient) : BaseApiClient, IAuthApiClient
     {
         public async Task<ApiResponse> RegisterAsync(RegisterRequestDto request)
         {
@@ -52,24 +52,6 @@ namespace Web.ApiClients
 
             var error = await HandleError<object>(response);
             return new ApiResponse { IsSuccess = false, ErrorMessage = error.ErrorMessage, Errors = error.Errors };
-        }
-
-        private async Task<ApiResponse<T>> HandleError<T>(HttpResponseMessage response)
-        {
-            try
-            {
-                var error = await response.Content.ReadFromJsonAsync<ApiErrorResponse>();
-                return new ApiResponse<T>
-                {
-                    IsSuccess = false,
-                    ErrorMessage = error?.Title ?? "Something went wrong.",
-                    Errors = error?.Errors?.Any() == true ? error.Errors : new[] { $"HTTP {(int)response.StatusCode}" }
-                };
-            }
-            catch (JsonException)
-            {
-                return new ApiResponse<T> { IsSuccess = false, ErrorMessage = $"HTTP {(int)response.StatusCode}", Errors = Array.Empty<string>() };
-            }
         }
     }
 }

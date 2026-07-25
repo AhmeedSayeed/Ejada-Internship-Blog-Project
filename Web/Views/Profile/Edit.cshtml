@@ -1,0 +1,105 @@
+@model Web.ViewModel.UpdateProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+
+<div class="profile-page profile-edit">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="banner banner-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="banner banner-error">@TempData["ErrorMessage"]</div>
+    }
+
+    <h1 class="text-h1">Edit profile</h1>
+
+    <!-- Image upload: separate form, separate endpoint — a file input cannot share
+         a submit with plain text fields (needs multipart/form-data encoding). -->
+    <section class="edit-card">
+        <h2 class="text-h2">Profile image</h2>
+
+        <div class="image-edit-row">
+            <div class="avatar avatar-sm">
+                @if (!string.IsNullOrEmpty(Model.CurrentImageUrl))
+                {
+                    <img src="@Model.CurrentImageUrl" alt="Current profile image" />
+                }
+                else
+                {
+                    <span class="avatar-initial">@((Model.CurrentUserName ?? "?").Substring(0, 1).ToUpper())</span>
+                }
+            </div>
+
+            <form asp-controller="Profile" asp-action="UpdateImage" method="post"
+                  enctype="multipart/form-data" class="image-form">
+                @Html.AntiForgeryToken()
+                <label class="field-label" for="ProfileImage">Choose a new image</label>
+                <input type="file" id="ProfileImage" name="ProfileImage" accept="image/*" class="file-input" />
+                <button type="submit" class="btn btn-secondary">Upload</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Text details: separate form, posts JSON-shaped fields to /Profile/Edit. -->
+    <section class="edit-card">
+        <h2 class="text-h2">Details</h2>
+
+        <form asp-controller="Profile" asp-action="Edit" method="post" class="details-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="CurrentImageUrl" />
+            <input type="hidden" asp-for="CurrentUserName" />
+
+            <div asp-validation-summary="ModelOnly" class="banner banner-error validation-summary"></div>
+
+            <div class="field-group">
+                <label asp-for="UserName" class="field-label"></label>
+                <input asp-for="UserName" class="field-input" />
+                <span asp-validation-for="UserName" class="field-error"></span>
+            </div>
+
+            <div class="field-group">
+                <label asp-for="Email" class="field-label"></label>
+                <input asp-for="Email" class="field-input" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="field-group">
+                <label asp-for="Bio" class="field-label"></label>
+                <textarea asp-for="Bio" class="field-input field-textarea" rows="4"></textarea>
+                <span asp-validation-for="Bio" class="field-error"></span>
+            </div>
+
+            <div class="field-divider">
+                <span>Change password</span>
+            </div>
+
+            <div class="field-group">
+                <label asp-for="CurrentPassword" class="field-label"></label>
+                <input asp-for="CurrentPassword" class="field-input" />
+                <span asp-validation-for="CurrentPassword" class="field-error"></span>
+            </div>
+
+            <div class="field-group">
+                <label asp-for="NewPassword" class="field-label"></label>
+                <input asp-for="NewPassword" class="field-input" />
+                <span asp-validation-for="NewPassword" class="field-error"></span>
+                <p class="field-hint">Leave both password fields blank to keep your current password.</p>
+            </div>
+
+            <div class="edit-actions">
+                <a asp-controller="Profile" asp-action="Index" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save changes</button>
+            </div>
+        </form>
+    </section>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
