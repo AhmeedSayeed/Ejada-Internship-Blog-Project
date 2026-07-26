@@ -1,6 +1,9 @@
 using API.Domain.Constants;
 using API.Domain.Enums;
 using API.Domain.Models;
+using Blog_Project.Application.DTOs;
+using Infrastructure.Repository;
+using Infrastructure.Specifications.Posts;
 using Microsoft.AspNetCore.Identity;
 
 namespace API.Application.Services
@@ -49,7 +52,7 @@ namespace API.Application.Services
 
             return _mapper.Map<PostDto>(post);
         }
-        public async Task<PostDto?> UpdatePostAsync(UpdatePostDto postDto, int userId)
+        public async Task<PostDto?> UpdatePostAsync(int PostId,UpdatePostDto postDto, int userId)
         {
             if (postDto.CategoryId.HasValue)
             {
@@ -61,7 +64,7 @@ namespace API.Application.Services
             }
 
             var post = await _unitOfWork.Repository<Post, int>()
-                .GetByIdAsync(postDto.PostId);
+                .GetByIdAsync(PostId);
 
             if (post == null)
                 throw new Exception(ErrorMessages.PostNotFound);
@@ -184,6 +187,21 @@ namespace API.Application.Services
             _unitOfWork.Repository<Post, int>().Update(post);
             await _unitOfWork.SaveChangesAsync();
             return _mapper.Map<PostDto>(post);
+        }
+
+        public async Task<PagedResult<PostDto>> GetPostsWithFilterAsync(PostQueryDto query)
+        {
+            var spec = new PostFilterSpecification(query);
+
+            var posts = await _unitOfWork
+                .Repository<Post, int>()
+                .GetPagedAsync(query.Page, query.PageSize, spec);
+            return new PagedResult<PostDto>(
+                _mapper.Map<List<PostDto>>(posts.Items),
+                posts.TotalCount,
+                posts.PageIndex,
+                posts.PageSize);
+
         }
     }
 }

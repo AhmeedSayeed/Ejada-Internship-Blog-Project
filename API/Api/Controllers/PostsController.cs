@@ -1,5 +1,6 @@
 using API.Application.Services;
 using API.Data;
+using Blog_Project.Application.DTOs;
 using Blog_Project.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -36,15 +37,19 @@ namespace API.Api.Controllers
             return Ok(post);
         }
         [HttpGet]
-        [AllowAnonymous]
-        public async Task<ActionResult<IEnumerable<PostDto>>> GetAllPosts()
+        public async Task<IActionResult> GetPostsWithFilter([FromQuery] PostQueryDto query)
         {
-            var post = await _postService.GetAllPostsAsync();
-            return Ok(post);
+            var posts = await _postService.GetPostsWithFilterAsync(query);
+            return Ok(posts);
         }
+        //[HttpGet]
+        //public async Task<ActionResult<IEnumerable<PostDto>>> GetAllPosts()
+        //{
+        //    var post = await _postService.GetAllPostsAsync();
+        //    return Ok(post);
+        //}
         [HttpGet]
         [Route("{id}")]
-        [AllowAnonymous]
         public async Task<ActionResult<PostDto>> GetPostById(int id)
         {
             var post = await _postService.GetPostByIdAsync(id);
@@ -77,12 +82,12 @@ namespace API.Api.Controllers
         [HttpPut]
         [Route("Update")]
         [Authorize(Roles = "Author")]
-        public async Task<ActionResult<UpdatePostDto>> UpdatePost(UpdatePostDto postDto)
+        public async Task<ActionResult<UpdatePostDto>> UpdatePost(int PostId,UpdatePostDto postDto)
         {
             int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             if (userId == 0)
             { return Unauthorized(); }
-            var post = await _postService.UpdatePostAsync(postDto, userId);
+            var post = await _postService.UpdatePostAsync(PostId,postDto, userId);
             return Ok(post);
         }
         [HttpDelete]
@@ -123,14 +128,16 @@ namespace API.Api.Controllers
             });
         }
 
-        [HttpGet("{PostId}/images")]
+        [HttpGet]
+        [Route("{PostId}/Images")]
         public async Task<IActionResult> GetImages(int PostId)
         {
             var images = await _postImgService.GetPostImagesAsync(PostId);
 
             return Ok(images);
         }
-        [HttpDelete("images/{imageId}")]
+        [HttpDelete]
+        [Route("{imageId}/Images")]
         [Authorize(Roles = "Author")]
         public async Task<IActionResult> DeleteImage(int imageId)
         {
