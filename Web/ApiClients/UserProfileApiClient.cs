@@ -6,6 +6,8 @@ namespace Web.ApiClients
 {
     public class UserProfileApiClient(HttpClient httpClient) : BaseApiClient, IUserProfileApiClient
     {
+        private string ApiRoot => httpClient.BaseAddress!.ToString();
+
         public async Task<ApiResponse<MyProfileResponseDto>> GetMyProfileAsync()
         {
             var response = await httpClient.GetAsync("api/users/me");
@@ -14,7 +16,7 @@ namespace Web.ApiClients
             {
                 var data = await response.Content.ReadFromJsonAsync<MyProfileResponseDto>();
                 if (data is not null)
-                    data = data with { ProfileImageUrl = MediaUrlHelper.Resolve(data.ProfileImageUrl, httpClient.BaseAddress.ToString()) };
+                    data = data with { ProfileImageUrl = MediaUrlHelper.Resolve(data.ProfileImageUrl, ApiRoot) };
                 return new ApiResponse<MyProfileResponseDto> { IsSuccess = true, Data = data };
             }
 
@@ -26,9 +28,7 @@ namespace Web.ApiClients
             var response = await httpClient.PutAsJsonAsync("api/users/me", request);
 
             if (response.IsSuccessStatusCode)
-            {
                 return new ApiResponse { IsSuccess = true };
-            }
 
             var error = await HandleError<object>(response);
             return new ApiResponse { IsSuccess = false, ErrorMessage = error.ErrorMessage, Errors = error.Errors };
@@ -38,7 +38,6 @@ namespace Web.ApiClients
         {
             using var stream = file.OpenReadStream();
             using var streamContent = new StreamContent(stream);
-
             streamContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
             using var content = new MultipartFormDataContent();
@@ -48,7 +47,7 @@ namespace Web.ApiClients
             if (response.IsSuccessStatusCode)
             {
                 var data = await response.Content.ReadFromJsonAsync<ProfileImageResponseDto>();
-                var resolvedUrl = MediaUrlHelper.Resolve(data?.Url, httpClient.BaseAddress!.ToString());
+                var resolvedUrl = MediaUrlHelper.Resolve(data?.Url, ApiRoot);
                 return new ApiResponse<string> { IsSuccess = true, Data = resolvedUrl };
             }
 
@@ -63,7 +62,7 @@ namespace Web.ApiClients
             {
                 var data = await response.Content.ReadFromJsonAsync<PublicProfileResponseDto>();
                 if (data is not null)
-                    data = data with { ProfileImageUrl = MediaUrlHelper.Resolve(data.ProfileImageUrl, httpClient.BaseAddress.ToString()) };
+                    data = data with { ProfileImageUrl = MediaUrlHelper.Resolve(data.ProfileImageUrl, ApiRoot) };
                 return new ApiResponse<PublicProfileResponseDto> { IsSuccess = true, Data = data };
             }
 
@@ -75,9 +74,7 @@ namespace Web.ApiClients
             var response = await httpClient.PostAsync($"api/users/{id}/follow", new StringContent(string.Empty));
 
             if (response.IsSuccessStatusCode)
-            {
                 return new ApiResponse { IsSuccess = true };
-            }
 
             var error = await HandleError<object>(response);
             return new ApiResponse { IsSuccess = false, ErrorMessage = error.ErrorMessage, Errors = error.Errors };
@@ -88,38 +85,57 @@ namespace Web.ApiClients
             var response = await httpClient.DeleteAsync($"api/users/{id}/follow");
 
             if (response.IsSuccessStatusCode)
-            {
                 return new ApiResponse { IsSuccess = true };
-            }
 
             var error = await HandleError<object>(response);
             return new ApiResponse { IsSuccess = false, ErrorMessage = error.ErrorMessage, Errors = error.Errors };
         }
 
-        public async Task<ApiResponse<IEnumerable<FollowDetailsDto>>> GetFollowingAsync()
+        public async Task<ApiResponse<IEnumerable<UserSummaryDto>>> GetFollowingAsync()
         {
             var response = await httpClient.GetAsync("api/users/me/following");
 
             if (response.IsSuccessStatusCode)
             {
-                var data = await response.Content.ReadFromJsonAsync<IEnumerable<FollowDetailsDto>>();
-                return new ApiResponse<IEnumerable<FollowDetailsDto>> { IsSuccess = true, Data = data };
+                var data = await response.Content.ReadFromJsonAsync<IEnumerable<UserSummaryDto>>();
+                return new ApiResponse<IEnumerable<UserSummaryDto>> { IsSuccess = true, Data = ResolveImageUrls(data) };
             }
 
-            return await HandleError<IEnumerable<FollowDetailsDto>>(response);
+            return await HandleError<IEnumerable<UserSummaryDto>>(response);
         }
 
-        public async Task<ApiResponse<IEnumerable<FollowDetailsDto>>> GetFollowersAsync(int id)
+        public async Task<ApiResponse<IEnumerable<UserSummaryDto>>> GetFollowingForUserAsync(int id)
+        {
+            var response = await httpClient.GetAsync($"api/users/{id}/following");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var data = await response.Content.ReadFromJsonAsync<IEnumerable<UserSummaryDto>>();
+                return new ApiResponse<IEnumerable<UserSummaryDto>> { IsSuccess = true, Data = ResolveImageUrls(data) };
+            }
+
+            return await HandleError<IEnumerable<UserSummaryDto>>(response);
+        }
+
+        public async Task<ApiResponse<IEnumerable<UserSummaryDto>>> GetFollowersAsync(int id)
         {
             var response = await httpClient.GetAsync($"api/users/{id}/followers");
 
             if (response.IsSuccessStatusCode)
             {
-                var data = await response.Content.ReadFromJsonAsync<IEnumerable<FollowDetailsDto>>();
-                return new ApiResponse<IEnumerable<FollowDetailsDto>> { IsSuccess = true, Data = data };
+                var data = await response.Content.ReadFromJsonAsync<IEnumerable<UserSummaryDto>>();
+                return new ApiResponse<IEnumerable<UserSummaryDto>> { IsSuccess = true, Data = ResolveImageUrls(data) };
             }
 
-            return await HandleError<IEnumerable<FollowDetailsDto>>(response);
+            return await HandleError<IEnumerable<UserSummaryDto>>(response);
+        }
+
+        private IEnumerable<UserSummaryDto>? ResolveImageUrls(IEnumerable<UserSummaryDto>? users)
+        {
+            if (users is null) return users;
+            return users
+                .Select(u => u with { ProfileImageUrl = MediaUrlHelper.Resolve(u.ProfileImageUrl, ApiRoot) })
+                .ToList();
         }
     }
 }

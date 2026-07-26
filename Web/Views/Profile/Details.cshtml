@@ -1,0 +1,88 @@
+@model Web.ViewModel.PublicProfileViewModel
+@{
+    ViewData["Title"] = Model.UserName;
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+
+<div class="profile-page">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="banner banner-error">@TempData["ErrorMessage"]</div>
+    }
+
+    <section class="profile-header">
+        <div class="avatar">
+            @if (!string.IsNullOrEmpty(Model.ProfileImageUrl))
+            {
+                <img src="@Model.ProfileImageUrl" alt="@Model.UserName" />
+            }
+            else
+            {
+                <span class="avatar-initial">@Model.UserName.Substring(0, 1).ToUpper()</span>
+            }
+        </div>
+
+        <div class="profile-identity">
+            <h1 class="text-h1">@Model.UserName</h1>
+
+            @if (!string.IsNullOrEmpty(Model.Bio))
+            {
+                <p class="profile-bio">@Model.Bio</p>
+            }
+
+            <div class="profile-follow-row">
+                <a asp-action="FollowersOf" asp-route-id="@Model.UserId" class="follow-link">Followers</a>
+                <span class="post-meta-sep">&middot;</span>
+                <a asp-action="FollowingOf" asp-route-id="@Model.UserId" class="follow-link">Following</a>
+            </div>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-action="@(Model.IsFollowing ? "Unfollow" : "Follow")"
+                      asp-route-id="@Model.UserId" method="post" class="follow-form">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-seal @(Model.IsFollowing ? "is-following" : "")">
+                        @(Model.IsFollowing ? "Following" : "Follow")
+                    </button>
+                </form>
+            }
+        </div>
+    </section>
+
+    <section class="profile-posts">
+        <h2 class="text-h2">Posts</h2>
+
+        @if (Model.Posts != null && Model.Posts.Any())
+        {
+            <ul class="post-list">
+                @foreach (var post in Model.Posts)
+                {
+                    <li class="post-list-item">
+                        <div class="post-list-main">
+                            <h3 class="text-h3">@post.Title</h3>
+                            <p class="post-meta">
+                                @if (!string.IsNullOrEmpty(post.Category))
+                                {
+                                    <span>@post.Category</span>
+                                    <span class="post-meta-sep">&middot;</span>
+                                }
+                                <span>Updated @post.LastUpdateAt.ToString("MMM d, yyyy")</span>
+                            </p>
+                        </div>
+                        <div class="post-list-stats">
+                            <span title="Average rating">&#9733; @post.AvgRating.ToString("0.0")</span>
+                            <span title="Views">@post.ViewCount views</span>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="empty-state">No posts published yet.</p>
+        }
+    </section>
+
+</div>

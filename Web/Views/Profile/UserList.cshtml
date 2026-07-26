@@ -1,0 +1,45 @@
+@model Web.ViewModel.UserListViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+
+<div class="profile-page">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="banner banner-error">@TempData["ErrorMessage"]</div>
+    }
+
+    <h1 class="text-h1">@Model.PageTitle</h1>
+
+    @if (Model.Users.Any())
+    {
+        <ul class="user-list">
+            @foreach (var user in Model.Users)
+            {
+                <li class="user-list-item">
+                    <a asp-controller="Profile" asp-action="Details" asp-route-id="@user.UserId" class="user-list-link">
+                        <span class="avatar avatar-sm">
+                            @if (!string.IsNullOrEmpty(user.ProfileImageUrl))
+                            {
+                                <img src="@user.ProfileImageUrl" alt="@user.UserName" />
+                            }
+                            else
+                            {
+                                <span class="avatar-initial">@user.UserName.Substring(0, 1).ToUpper()</span>
+                            }
+                        </span>
+                        <span class="user-list-name">@user.UserName</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p class="empty-state">Nobody here yet.</p>
+    }
+
+</div>

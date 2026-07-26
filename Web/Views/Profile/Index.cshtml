@@ -1,6 +1,6 @@
-@model MyProfileViewModel
+@model Web.ViewModel.MyProfileViewModel
 @{
-    ViewData["Title"] = "My Profile";
+    ViewData["Title"] = "Your Profile";
 }
 
 <link rel="stylesheet" href="~/css/profile.css" />
@@ -41,6 +41,14 @@
             {
                 <p class="profile-bio profile-bio-empty">No biography yet.</p>
             }
+
+            <!-- Was missing entirely — Following()/Followers() actions existed
+                 with no link anywhere pointing at them. -->
+            <div class="profile-follow-row">
+                <a asp-controller="Profile" asp-action="Followers" class="follow-link">Followers</a>
+                <span class="post-meta-sep">&middot;</span>
+                <a asp-controller="Profile" asp-action="Following" class="follow-link">Following</a>
+            </div>
 
             <a class="btn btn-primary" asp-controller="Profile" asp-action="Edit">Edit profile</a>
         </div>

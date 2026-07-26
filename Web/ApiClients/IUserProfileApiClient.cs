@@ -10,7 +10,8 @@ namespace Web.ApiClients
         Task<ApiResponse<PublicProfileResponseDto>> GetPublicProfileAsync(int id);
         Task<ApiResponse> FollowUserAsync(int id);
         Task<ApiResponse> UnfollowUserAsync(int id);
-        Task<ApiResponse<IEnumerable<FollowDetailsDto>>> GetFollowingAsync();
-        Task<ApiResponse<IEnumerable<FollowDetailsDto>>> GetFollowersAsync(int id);
+        Task<ApiResponse<IEnumerable<UserSummaryDto>>> GetFollowingAsync();
+        Task<ApiResponse<IEnumerable<UserSummaryDto>>> GetFollowingForUserAsync(int id);
+        Task<ApiResponse<IEnumerable<UserSummaryDto>>> GetFollowersAsync(int id);
     }
 }

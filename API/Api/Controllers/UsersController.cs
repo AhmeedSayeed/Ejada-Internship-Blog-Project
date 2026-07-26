@@ -1,5 +1,6 @@
 using API.Application.DTOs;
 using API.Application.Interfaces;
+using Blog_Project.Application.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,7 @@ namespace API.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UsersController(IUserProfileService userProfileService) : ControllerBase
+    public class UsersController(IRatingService ratingService, IUserProfileService userProfileService) : ControllerBase
     {
         private int GetUserId()
         {
@@ -124,7 +125,7 @@ namespace API.Api.Controllers
                 {
                     "Follower.NotFound" => NotFound(ApiErrors.From(result.Error)),
                     "TargetUser.NotFound" => NotFound(ApiErrors.From(result.Error)),
-                    "Follow.NotFound" => NotFound(ApiErrors.From(result.Error)), // was missing — this was the live bug
+                    "Follow.NotFound" => NotFound(ApiErrors.From(result.Error)),
                     _ => BadRequest(ApiErrors.From(result.Error))
                 };
             }
@@ -146,10 +147,36 @@ namespace API.Api.Controllers
             return Ok(result.Value);
         }
 
+        // GET api/<UsersController>/5/following
+        [HttpGet("{id}/following")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetFollowingForUser([FromRoute] int id)
+        {
+            var result = await userProfileService.GetFollowingAsync(id);
+            if (!result.IsSuccess)
+                return NotFound(ApiErrors.From(result.Error));
+
+            return Ok(result.Value);
+        }
+
+        // GET api/<UsersController>/me/following
+        [HttpGet("me/followers")]
+        [Authorize]
+        public async Task<IActionResult> GetFollowers()
+        {
+            var userId = GetUserId();
+
+            var result = await userProfileService.GetFollowersAsync(userId);
+            if (!result.IsSuccess)
+                return NotFound(ApiErrors.From(result.Error));
+
+            return Ok(result.Value);
+        }
+
         // GET api/<UsersController>/5/followers
         [HttpGet("{id}/followers")]
         [AllowAnonymous]
-        public async Task<IActionResult> GetFollowers([FromRoute] int id)
+        public async Task<IActionResult> GetFollowersForUser([FromRoute] int id)
         {
             var result = await userProfileService.GetFollowersAsync(id);
 
@@ -157,6 +184,17 @@ namespace API.Api.Controllers
                 return NotFound(ApiErrors.From(result.Error));
 
             return Ok(result.Value);
+        }
+
+        [HttpGet]
+        [Route("me/ratings")]
+        [Authorize(Roles = "Author")]
+        public async Task<IActionResult> GetMyRatings()
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var result = await ratingService.GetAuthorRatingsAsync(userId);
+
+            return Ok(result);
         }
     }
 }

@@ -288,3 +288,71 @@
     .profile-header { flex-direction: column; }
     .image-edit-row { flex-direction: column; align-items: flex-start; }
 }
+
+/* --- Follow / following-list additions --- */
+
+.profile-follow-row {
+    display: flex;
+    gap: 0.5rem;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
+.follow-link {
+    color: var(--color-ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 250ms ease-out;
+}
+.follow-link:hover { border-bottom-color: var(--color-wine); }
+
+/* Wax-seal styled follow button: outline when not following,
+   fills solid (sealed) once followed. Press-down feedback on :active. */
+.btn-seal {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    padding: 0.55rem 1.4rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-wine);
+    background: transparent;
+    color: var(--color-wine);
+    cursor: pointer;
+    transition: transform 200ms ease-out, background 200ms ease-out, color 200ms ease-out;
+}
+.btn-seal:active { transform: scale(0.94); }
+.btn-seal.is-following {
+    background: var(--color-wine);
+    color: var(--color-paper);
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+@media (prefers-reduced-motion: reduce) {
+    .btn-seal { transition: none; }
+    .btn-seal:active { transform: none; }
+}
+
+.user-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.user-list-item {
+    border-bottom: 1px solid var(--color-mist);
+}
+.user-list-item:last-child { border-bottom: none; }
+.user-list-link {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.9rem 0;
+    text-decoration: none;
+    color: var(--color-ink);
+}
+.user-list-name {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 0.95rem;
+}

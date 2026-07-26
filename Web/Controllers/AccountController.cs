@@ -85,7 +85,14 @@ namespace Web.Controllers
             var handler = new JwtSecurityTokenHandler();
             var jwtToken = handler.ReadJwtToken(response.Data!.AccessToken);
 
-            var identity = new ClaimsIdentity(jwtToken.Claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var claims = jwtToken.Claims.Select(c => c.Type switch
+            {
+                JwtRegisteredClaimNames.Sub => new Claim(ClaimTypes.NameIdentifier, c.Value),
+                JwtRegisteredClaimNames.Email => new Claim(ClaimTypes.Email, c.Value),
+                _ => c
+            });
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var principal = new ClaimsPrincipal(identity);
 
             var authProperties = new AuthenticationProperties();
@@ -114,7 +121,7 @@ namespace Web.Controllers
             }
 
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            
+
             TempData["Notification"] = "You have been successfully logged out.";
             return RedirectToAction("Index", "Home");
         }
