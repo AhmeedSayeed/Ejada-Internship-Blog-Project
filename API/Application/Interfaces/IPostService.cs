@@ -1,11 +1,14 @@
 
 
+using Blog_Project.Application.DTOs;
+using Infrastructure.Repository;
+
 namespace API.Application.Interfaces
 {
     public interface IPostService
     {
         Task<PostDto> CreatePostAsync(CreatePostDto PostDto, int UserId);
-        Task<PostDto?> UpdatePostAsync(UpdatePostDto PostDto, int UserId);
+        Task<PostDto?> UpdatePostAsync(int PostId, UpdatePostDto postDto, int userId);
         Task<bool> DeletePostAsync(int PostId, int UserId);
         Task<PostDetailsDto?> GetPostByIdAsync(int PostId);
 
@@ -19,5 +22,6 @@ namespace API.Application.Interfaces
 
         Task<IEnumerable<PostDto>> GetPostsByCategoryIdAsync(int CategoryId);
         Task<IEnumerable<PostDto>> GetPostsByTagsAsync(int TagId);
+        Task<PagedResult<PostDto>> GetPostsWithFilterAsync(PostQueryDto query);
     }
 }
