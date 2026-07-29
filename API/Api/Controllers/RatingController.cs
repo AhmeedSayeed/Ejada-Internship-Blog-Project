@@ -67,5 +67,21 @@ namespace Blog_Project.Api.Controllers
                 return BadRequest(ApiErrors.From(new[] { ex.Message }));
             }
         }
+        [HttpGet]
+        [Route("{postId}/Rating")]
+        [Authorize(Roles = "Reader,Admin")]
+        public async Task<ActionResult<RatingDetailsDto>> IsRated(int postId)
+        {
+            try
+            {
+                var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                var rating = await _ratingService.IsRatedAsync(postId,userId);
+                return Ok(rating);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ApiErrors.From(new[] { ex.Message }));
+            }
+        }
     }
 }

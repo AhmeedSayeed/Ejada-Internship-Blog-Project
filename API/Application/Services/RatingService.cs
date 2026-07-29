@@ -146,5 +146,25 @@ namespace API.Application.Services
             await _unitOfWork.SaveChangesAsync();
             return true;
         }
+
+        public async Task<RatingDetailsDto> IsRatedAsync(int postId, int userId)
+        {
+            var post = await _unitOfWork.Repository<Post, int>().GetByIdAsync(postId);
+            if (post == null)
+            {
+                throw new Exception(ErrorMessages.PostNotFound);
+            }
+            if (post.Status != PostStatus.Approved)
+            {
+                throw new Exception(ErrorMessages.PostNotFound);
+            }
+            var rate = await _unitOfWork.Repository<Rating, int>()
+                .FirstOrDefaultAsync(r => r.UserId == userId && r.PostId == postId);
+            if (rate == null)
+            {
+                throw new Exception(ErrorMessages.RateNotFound);
+            }
+            return _mapper.Map<RatingDetailsDto>(rate);
+        }
     }
 }

@@ -67,6 +67,10 @@ namespace Web
             {
                 client.BaseAddress = new Uri(apiBaseUrl!);
             }).AddHttpMessageHandler<ApiAuthHandler>();
+            builder.Services.AddHttpClient<IRateApiClient, RateApiClient>(client =>
+            {
+                client.BaseAddress = new Uri(apiBaseUrl!);
+            }).AddHttpMessageHandler<ApiAuthHandler>();
 
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddTransient<ApiAuthHandler>();

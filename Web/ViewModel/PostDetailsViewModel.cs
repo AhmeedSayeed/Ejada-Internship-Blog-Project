@@ -17,6 +17,7 @@ namespace Web.ViewModel
         public int ViewCount { get; set; }
         public double AvgRating { get; set; }
         public int RatingCount { get; set; }
+        public int? MyRating { get; set; }
         public string Status { get; set; } = string.Empty;
         public DateTime? SubmittedAt { get; set; }
         public DateTime? PublishedAt { get; set; }

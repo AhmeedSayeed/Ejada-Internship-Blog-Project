@@ -10,6 +10,7 @@ namespace Web.Controllers
 {
     public class PostsController(IPostsApiClient postsApiClient,
         IUserProfileApiClient userProfileApiClient, ILikeApiClient likeApiClient,
+        IRateApiClient rateApiClient,
         IMapper mapper) : Controller
     {
         private int? GetCurrentUserId()
@@ -98,9 +99,12 @@ namespace Web.Controllers
             viewModel.CanSubmit = viewModel.IsOwner && viewModel.Status == "Draft";
             viewModel.CanModerate = viewModel.IsAdmin && viewModel.Status == "PendingApproval";
             var respons = await likeApiClient.GetLikesAsync(id);
-            if (User.Identity?.IsAuthenticated == true &&viewModel.Status== "Approval")
+            if (User.Identity?.IsAuthenticated == true &&viewModel.Status== "Approved")
             {
                 viewModel.IsLiked = await likeApiClient.IsLikedAsync(id);
+                var myRating = await rateApiClient.GetMyRatingAsync(id);
+
+                viewModel.MyRating = myRating.Data;
             }
             else
             {

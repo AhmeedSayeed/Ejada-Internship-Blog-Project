@@ -108,8 +108,66 @@
                         🤍 Like
                     </button>
                 </form>
-            }
 
+            }
+            @if (User.IsInRole("Reader"))
+            {
+                <div class="post-rating-section mt-3">
+                    <h5>Your Rating</h5>
+
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        if (Model.MyRating == null)
+                        {
+                            <form asp-controller="Rates"
+                                  asp-action="Create"
+                                  asp-route-postId="@Model.Id"
+                                  asp-route-value="@i"
+                                  method="post"
+                                  class="inline-form">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit" class="btn btn-link p-0 fs-4">
+                                    @(i <= 0 ? "★" : "☆")
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-controller="Rates"
+                                  asp-action="Update"
+                                  asp-route-postId="@Model.Id"
+                                  asp-route-value="@i"
+                                  method="post"
+                                  class="inline-form">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit" class="btn btn-link p-0 fs-4">
+                                    @(i <= Model.MyRating ? "★" : "☆")
+                                </button>
+                            </form>
+                        }
+                    }
+
+                    @if (Model.MyRating != null)
+                    {
+                        <form asp-controller="Rates"
+                              asp-action="Delete"
+                              asp-route-postId="@Model.Id"
+                              method="post"
+                              class="inline-form ms-3">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="btn btn-outline-danger">
+                                Remove Rating
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
         </div>
     }
 
