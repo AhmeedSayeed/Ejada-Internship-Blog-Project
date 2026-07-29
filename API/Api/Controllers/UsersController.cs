@@ -90,7 +90,7 @@ namespace API.Api.Controllers
 
         // POST api/<UsersController>/5/follow
         [HttpPost("{id}/follow")]
-        [Authorize(Roles = "Reader")]
+        [Authorize]
         public async Task<IActionResult> PostFollow([FromRoute] int id)
         {
             var followerId = GetUserId();
