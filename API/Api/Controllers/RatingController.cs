@@ -51,5 +51,21 @@ namespace Blog_Project.Api.Controllers
                 return BadRequest(ApiErrors.From(new[] { ex.Message }));
             }
         }
+        [HttpDelete]
+        [Route("{postId}/Rating")]
+        [Authorize(Roles = "Reader")]
+        public async Task<ActionResult<RatingDetailsDto>> DeleteRating(int postId)
+        {
+            try
+            {
+                var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                var rating = await _ratingService.DeleteRatingAsync(postId, userId);
+                return Ok(rating);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ApiErrors.From(new[] { ex.Message }));
+            }
+        }
     }
 }

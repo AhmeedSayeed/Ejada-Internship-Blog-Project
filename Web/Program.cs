@@ -63,6 +63,10 @@ namespace Web
                 client.BaseAddress = new Uri(apiBaseUrl!);
             })
             .AddHttpMessageHandler<ApiAuthHandler>();
+            builder.Services.AddHttpClient<ILikeApiClient, LikeApiClient>(client =>
+            {
+                client.BaseAddress = new Uri(apiBaseUrl!);
+            }).AddHttpMessageHandler<ApiAuthHandler>();
 
             builder.Services.AddHttpClient<ICategoryApiClient, CategoryApiClient>(client =>
             {

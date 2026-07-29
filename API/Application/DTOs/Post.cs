@@ -27,6 +27,7 @@ public record PostDto(
     double AvgRating,
     int ViewCount,
     PostStatus Status,
+    int LikesCount,
     DateTime LastUpdatedAt
 );
 

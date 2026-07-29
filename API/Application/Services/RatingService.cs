@@ -75,8 +75,9 @@ namespace API.Application.Services
             .Query()
             .Where(r => r.PostId == postId)
             .AverageAsync(r => r.Score);
+            post.RatingCount+=1;
+            
             await _unitOfWork.SaveChangesAsync();
-
             return _mapper.Map<RatingDetailsDto>(rate);
         }
 
@@ -117,6 +118,33 @@ namespace API.Application.Services
             .AverageAsync(r => r.Score);
             await _unitOfWork.SaveChangesAsync();
             return _mapper.Map<RatingDetailsDto>(rate);
+        }
+        public async Task<bool> DeleteRatingAsync(int postId, int userId)
+        {
+            var post = await _unitOfWork.Repository<Post, int>().GetByIdAsync(postId);
+            if (post == null)
+            {
+                throw new Exception(ErrorMessages.PostNotFound);
+            }
+            if (post.Status != PostStatus.Approved)
+            {
+                throw new Exception(ErrorMessages.PostNotFound);
+            }
+            var rate = await _unitOfWork.Repository<Rating, int>()
+                .FirstOrDefaultAsync(r => r.UserId == userId && r.PostId == postId);
+            if (rate == null)
+            {
+                throw new Exception(ErrorMessages.RateNotFound);
+            }
+            _unitOfWork.Repository<Rating, int>().Remove(rate);
+            await _unitOfWork.SaveChangesAsync();
+            post.AvgRating = await _unitOfWork.Repository<Rating, int>()
+            .Query()
+            .Where(r => r.PostId == postId)
+            .AverageAsync(r => r.Score);
+            post.RatingCount--;
+            await _unitOfWork.SaveChangesAsync();
+            return true;
         }
     }
 }

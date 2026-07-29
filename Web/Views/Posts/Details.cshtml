@@ -71,11 +71,53 @@
 
     <div class="post-details-stats">
         <span>&#9733; @Model.AvgRating.ToString("0.0") (@Model.RatingCount ratings)</span>
+
+        <span>❤️ @Model.LikesCount Likes</span>
+
         <span>@Model.ViewCount views</span>
+
         @if (!string.IsNullOrEmpty(Model.CategoryName))
         {
             <span>@Model.CategoryName</span>
         }
     </div>
+
+    @if (User.IsInRole("Reader"))
+    {
+        <div class="post-like-section mt-3">
+
+            @if (Model.IsLiked)
+            {
+                <form asp-controller="Likes"
+                      asp-action="Unlike"
+                      asp-route-postId="@Model.Id"
+                      method="post"
+                      class="inline-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit" class="btn btn-danger">
+                        ❤️ Unlike
+                    </button>
+                </form>
+            }
+            else
+            {
+                <form asp-controller="Likes"
+                      asp-action="Like"
+                      asp-route-postId="@Model.Id"
+                      method="post"
+                      class="inline-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit" class="btn btn-outline-danger">
+                        🤍 Like
+                    </button>
+                </form>
+            }
+
+        </div>
+    }
 
 </div>

@@ -23,7 +23,8 @@ namespace Web.ViewModel
         public DateTime CreatedAt { get; set; }
         public DateTime LastUpdatedAt { get; set; }
         public IEnumerable<GetPostImageDto> Images { get; set; } = new List<GetPostImageDto>();
-
+        public int LikesCount { get; set; } = 0;
+        public bool IsLiked { get; set; } = false;
 
         public bool IsOwner { get; set; }
         public bool IsAdmin { get; set; }

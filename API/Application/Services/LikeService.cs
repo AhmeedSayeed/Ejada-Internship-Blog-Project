@@ -78,5 +78,24 @@ namespace Blog_Project.Application.Services
                 .CountAsync(c => c.PostId == postId);
             return Likes;
         }
+        public async Task<bool>IsLike(int postId,int userId)
+        {
+            var post = await _unitOfWork.Repository<Post, int>().GetByIdAsync(postId);
+            if (post == null)
+            {
+                throw new Exception(ErrorMessages.PostNotFound);
+            }
+            if (post.Status != PostStatus.Approved)
+            {
+                throw new Exception(ErrorMessages.PostNotFound);
+            }
+            var like = await _unitOfWork.Repository<Like, int>()
+                .FirstOrDefaultAsync(x=>x.PostId ==postId&&x.UserId==userId);
+            if(like ==null)
+            {
+                return false;
+            }
+            return true;
+        }
     }
 }

@@ -202,7 +202,8 @@ namespace API.Application.Services
 
             var posts = await _unitOfWork
                 .Repository<Post, int>()
-                .GetPagedAsync(query.Page, query.PageSize, spec, includes: [p => p.Author, p => p.Category]);
+                .GetPagedAsync(query.Page, query.PageSize, spec, includes: [p => p.Author, p => p.Category, p => p.Likes]);
+
             return new PagedResult<PostDto>(
                 _mapper.Map<List<PostDto>>(posts.Items),
                 posts.TotalCount,
