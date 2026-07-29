@@ -1,0 +1,55 @@
+/* Admin pages — deliberately calmer than the reader-facing identity:
+   no Fraunces display type or drop caps, just clear tabular UI.
+   Relies on tokens/.banner/.btn/.status-badge from profile.css/posts.css. */
+
+.admin-page {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+    color: var(--color-ink);
+    font-family: var(--font-ui);
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0 2.5rem;
+}
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.1rem;
+    border: 1px solid var(--color-mist);
+    text-decoration: none;
+    color: var(--color-ink);
+}
+.stat-card-link:hover { border-color: var(--color-wine); }
+.stat-value { font-family: var(--font-display); font-size: 1.75rem; font-weight: 500; }
+.stat-label { font-size: 0.8rem; opacity: 0.65; }
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    margin: 1rem 0 2rem;
+}
+.admin-table th {
+    text-align: left;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-brass);
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--color-mist);
+}
+.admin-table td {
+    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid var(--color-mist);
+}
+.admin-table a { color: var(--color-ink); }
+
+.role-form .filter-input { padding: 0.3rem 0.5rem; font-size: 0.85rem; }

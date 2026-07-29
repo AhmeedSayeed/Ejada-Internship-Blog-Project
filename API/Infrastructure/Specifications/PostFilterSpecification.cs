@@ -1,7 +1,7 @@
 ﻿using API.Application.DTOs;
 using API.Domain.Enums;
 using API.Domain.Models;
-using Blog_Project.Application.DTOs;
+using API.Application.DTOs;
 using Infrastructure.Specifications;
 
 namespace Infrastructure.Specifications.Posts;
@@ -11,11 +11,11 @@ public class PostFilterSpecification : BaseSpecification<Post>
     public PostFilterSpecification(PostQueryDto query)
     {
         AddCriteria(p =>
-            p.Status == PostStatus.Approved &&
+            ((query.PostStatus == null || p.Status == query.PostStatus) &&
             (string.IsNullOrWhiteSpace(query.Title) || p.Title.Contains(query.Title)) &&
             (!query.Date.HasValue ||
-             DateOnly.FromDateTime(p.CreatedAt) == query.Date.Value)
-        );
+             DateOnly.FromDateTime(p.CreatedAt) == query.Date.Value) && p.AuthorId == (query.AuthorId ?? p.AuthorId)
+        ));
 
         if (query.SortBy?.ToLower() == "rating")
         {
@@ -26,6 +26,6 @@ public class PostFilterSpecification : BaseSpecification<Post>
             ApplyOrderByDescending(p => p.CreatedAt);
         }
 
-       
+
     }
 }

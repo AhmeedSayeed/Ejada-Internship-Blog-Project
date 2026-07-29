@@ -1,7 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace Contract;
 
 public record RegisterRequestDto
@@ -34,7 +30,6 @@ public record UpdateProfileDto
     public string? UserName { get; init; }
     public string? Email { get; init; }
     public string? Bio { get; init; }
-    public string? ProfileImageUrl { get; init; }
     public string? CurrentPassword { get; init; }
     public string? NewPassword { get; init; }
 }
@@ -47,6 +42,8 @@ public record MyProfileResponseDto
     public string? ProfileImageUrl { get; init; }
     public string? Bio { get; init; }
     public IEnumerable<PostDto>? Posts { get; init; } = new List<PostDto>();
+
+    public int TotalPostsCount { get; init; }
     public DateTime CreatedAt { get; init; }
 }
 
@@ -57,11 +54,12 @@ public record PublicProfileResponseDto
     public string? ProfileImageUrl { get; init; }
     public string? Bio { get; init; }
     public IEnumerable<PostDto>? Posts { get; init; } = new List<PostDto>();
+    public int TotalPostsCount { get; init; }
 }
 
 public record ProfileImageResponseDto
 {
-    public string Url { get; init; }
+    public string Url { get; init; } = string.Empty;
 }
 
 public record UserSummaryDto

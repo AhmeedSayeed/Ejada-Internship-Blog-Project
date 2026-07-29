@@ -5,20 +5,22 @@ using API.Application.Interfaces;
 using API.Domain.Models;
 using Microsoft.AspNetCore.Identity;
 using API.Application.DTOs;
+using API.Domain.Enums;
 namespace API.Application.Services
 {
-    public class UserProfileService(UserManager<ApplicationUser> userManager, IUnitOfWork unitOfWork, 
+    public class UserProfileService(UserManager<ApplicationUser> userManager, IUnitOfWork unitOfWork,
         IMapper mapper, IFileStorageService fileStorageService) : IUserProfileService
     {
         public async Task<Result<MyProfileResponseDto>> GetMyProfileAsync(int userId)
         {
             var user = await unitOfWork.Repository<ApplicationUser, int>()
-                .GetByIdAsync(userId, includes: u => u.Posts.OrderByDescending(p => p.CreatedAt).Take(5));
+                .GetByIdAsync(userId, includes: u => u.Posts.Where(p => p.AuthorId == userId).OrderByDescending(p => p.CreatedAt).Take(5));
 
             if (user is null)
                 return Result<MyProfileResponseDto>.Failure(new Error("User.NotFound", "The user with the specified ID does not exist."));
 
-            var dto = mapper.Map<MyProfileResponseDto>(user);
+            var totalPosts = await unitOfWork.Repository<Post, int>().CountAsync(p => p.AuthorId == userId);
+            var dto = mapper.Map<MyProfileResponseDto>(user) with { TotalPostsCount = totalPosts };
 
             return Result<MyProfileResponseDto>.Success(dto);
         }
@@ -30,20 +32,20 @@ namespace API.Application.Services
             if (user is null)
                 return Result<bool>.Failure(new Error("User.NotFound", "The user with the specified ID does not exist."));
 
-            if(!string.IsNullOrEmpty(dto.UserName))
+            if (!string.IsNullOrEmpty(dto.UserName))
                 user.UserName = dto.UserName;
-            if(!string.IsNullOrEmpty(dto.Email))
+            if (!string.IsNullOrEmpty(dto.Email))
                 user.Email = dto.Email;
             if (!string.IsNullOrEmpty(dto.Bio))
                 user.Bio = dto.Bio;
-            if(!string.IsNullOrEmpty(dto.ProfileImageUrl))
+            if (!string.IsNullOrEmpty(dto.ProfileImageUrl))
                 user.ProfileImageUrl = dto.ProfileImageUrl;
 
             if (!string.IsNullOrEmpty(dto.CurrentPassword) && !string.IsNullOrEmpty(dto.NewPassword))
             {
                 var result = await userManager.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
-                if(!result.Succeeded)
-                    return Result<bool>.Failure(new Error("Password.ChangeFailed", 
+                if (!result.Succeeded)
+                    return Result<bool>.Failure(new Error("Password.ChangeFailed",
                         result.Errors.FirstOrDefault()?.Description ?? "An unknown error occurred during password change."));
             }
 
@@ -80,19 +82,20 @@ namespace API.Application.Services
         public async Task<Result<PublicProfileResponseDto>> GetPublicProfileAsync(int targetUserId)
         {
             var user = await unitOfWork.Repository<ApplicationUser, int>()
-                .GetByIdAsync(targetUserId, includes: u => u.Posts.OrderByDescending(p => p.CreatedAt).Take(5));
+                .GetByIdAsync(targetUserId, includes: u => u.Posts.Where(p => p.AuthorId == targetUserId && p.Status == PostStatus.Approved).OrderByDescending(p => p.CreatedAt).Take(5));
 
             if (user is null)
                 return Result<PublicProfileResponseDto>.Failure(new Error("User.NotFound", "The user with the specified ID does not exist."));
 
-            var dto = mapper.Map<PublicProfileResponseDto>(user);
+            var totalPosts = await unitOfWork.Repository<Post, int>().CountAsync(p => p.AuthorId == targetUserId && p.Status == PostStatus.Approved);
+            var dto = mapper.Map<PublicProfileResponseDto>(user) with { TotalPostsCount = totalPosts };
 
             return Result<PublicProfileResponseDto>.Success(dto);
         }
 
         public async Task<Result<bool>> FollowAsync(int followerId, int targetUserId)
         {
-            if(followerId == targetUserId)
+            if (followerId == targetUserId)
                 return Result<bool>.Failure(new Error("Follow.Invalid", "You cannot follow yourself."));
 
             var follower = await unitOfWork.Repository<ApplicationUser, int>().GetByIdAsync(followerId);

@@ -1,0 +1,45 @@
+@model Contract.DashboardStatsDto
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+<link rel="stylesheet" href="~/css/posts.css" />
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-page">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="banner banner-error">@TempData["ErrorMessage"]</div>
+    }
+
+    <h1 class="text-h2">Admin Dashboard</h1>
+
+    @if (Model != null)
+    {
+        <div class="stat-grid">
+            <div class="stat-card"><span class="stat-value">@Model.TotalPosts</span><span class="stat-label">Total posts</span></div>
+            <a href="/Admin/PendingPosts" class="stat-card stat-card-link"><span class="stat-value">@Model.PendingCount</span><span class="stat-label">Pending review</span></a>
+            <div class="stat-card"><span class="stat-value">@Model.ApprovedCount</span><span class="stat-label">Approved</span></div>
+            <div class="stat-card"><span class="stat-value">@Model.RejectedCount</span><span class="stat-label">Rejected</span></div>
+        </div>
+
+        <h2 class="text-h3">Recent posts</h2>
+        <table class="admin-table">
+            <thead><tr><th>Title</th><th>Author</th><th>Status</th><th>Updated</th></tr></thead>
+            <tbody>
+                @foreach (var post in Model.RecentPosts)
+                {
+                    <tr>
+                        <td><a asp-controller="Posts" asp-action="Details" asp-route-id="@post.Id">@post.Title</a></td>
+                        <td>@post.Author</td>
+                        <td><span class="status-badge status-@post.Status.ToLower()">@Web.Helpers.StatusDisplay.Format(post.Status)</span></td>
+                        <td>@post.LastUpdatedAt.ToString("MMM d, yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+</div>

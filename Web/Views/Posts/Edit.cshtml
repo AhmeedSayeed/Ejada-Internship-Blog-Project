@@ -1,0 +1,96 @@
+@model Web.ViewModel.PostFormViewModel
+@{
+    ViewData["Title"] = "Edit Post";
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+<link rel="stylesheet" href="~/css/posts.css" />
+
+<div class="posts-page post-form-page">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="banner banner-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="banner banner-error">@TempData["ErrorMessage"]</div>
+    }
+
+    <h1 class="text-h1">Edit post</h1>
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="post-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="banner banner-error validation-summary"></div>
+
+        <div class="field-group">
+            <label asp-for="Title" class="field-label"></label>
+            <input asp-for="Title" class="field-input" />
+            <span asp-validation-for="Title" class="field-error"></span>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Content</label>
+            <div id="editor" class="quill-editor"></div>
+            <input type="hidden" asp-for="Content" id="ContentInput" />
+            <span asp-validation-for="Content" class="field-error"></span>
+        </div>
+
+        <div class="edit-actions">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+    </form>
+
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+    <script>
+        const postId = @Model.Id;
+        const quill = new Quill('#editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic'],
+                    [{ header: [2, 3, false] }],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    ['image']
+                ]
+            }
+        });
+
+        quill.root.innerHTML = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Content));
+
+        quill.getModule('toolbar').addHandler('image', () => {
+            const input = document.createElement('input');
+            input.setAttribute('type', 'file');
+            input.setAttribute('accept', 'image/*');
+            input.click();
+            input.onchange = async () => {
+                const file = input.files[0];
+                const formData = new FormData();
+                formData.append('postId', postId);
+                formData.append('image', file);
+                formData.append('__RequestVerificationToken',
+                    document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+                const res = await fetch('/Posts/UploadEditorImage', { method: 'POST', body: formData });
+                if (res.ok) {
+                    const data = await res.json();
+                    const range = quill.getSelection(true);
+                    quill.insertEmbed(range.index, 'image', data.url);
+                } else {
+                    alert('Image upload failed.');
+                }
+            };
+        });
+
+        document.querySelector('.post-form').addEventListener('submit', () => {
+            document.getElementById('ContentInput').value = quill.root.innerHTML;
+        });
+    </script>
+}

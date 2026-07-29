@@ -157,6 +157,17 @@
     gap: 0.9rem;
 }
 
+.see-all-link {
+    display: inline-block;
+    margin-top: 1rem;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-wine);
+    text-decoration: none;
+}
+.see-all-link:hover { text-decoration: underline; }
+
 .empty-state {
     opacity: 0.6;
     font-style: italic;

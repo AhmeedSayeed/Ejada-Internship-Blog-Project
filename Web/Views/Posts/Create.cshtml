@@ -1,0 +1,60 @@
+@model Web.ViewModel.PostFormViewModel
+@{
+    ViewData["Title"] = "Write a New Post";
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+<link rel="stylesheet" href="~/css/posts.css" />
+
+<div class="posts-page post-form-page">
+    <h1 class="text-h1">Write a new post</h1>
+
+    <form asp-action="Create" method="post" class="post-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="banner banner-error validation-summary"></div>
+
+        <div class="field-group">
+            <label asp-for="Title" class="field-label"></label>
+            <input asp-for="Title" class="field-input" />
+            <span asp-validation-for="Title" class="field-error"></span>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Content</label>
+            <div id="editor" class="quill-editor"></div>
+            <input type="hidden" asp-for="Content" id="ContentInput" />
+            <span asp-validation-for="Content" class="field-error"></span>
+            <p class="field-hint">Add images once you've saved this as a draft — editing lets you embed them.</p>
+        </div>
+
+        <p class="field-hint">Category selection isn't available yet — this post will be uncategorized for now.</p>
+
+        <div class="edit-actions">
+            <a asp-action="Index" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save as draft</button>
+        </div>
+    </form>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+    <script>
+        const quill = new Quill('#editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic'],
+                    [{ header: [2, 3, false] }],
+                    [{ list: 'ordered' }, { list: 'bullet' }]
+                ]
+            }
+        });
+
+        document.querySelector('.post-form').addEventListener('submit', () => {
+            document.getElementById('ContentInput').value = quill.root.innerHTML;
+        });
+    </script>
+}

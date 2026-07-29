@@ -32,7 +32,7 @@ public interface IRepository<TEntity, TKey> where TEntity : class
     IQueryable<TEntity> Query(bool asNoTracking = true);
 
     Task<PagedResult<TEntity>> GetPagedAsync(
-        int pageIndex, int pageSize, ISpecification<TEntity>? spec = null, CancellationToken ct = default);
+        int pageIndex, int pageSize, ISpecification<TEntity>? spec = null, CancellationToken ct = default, params Expression<Func<TEntity, object>>[] includes);
 
     Task<int> CountAsync(ISpecification<TEntity>? spec = null, CancellationToken ct = default);
     Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default);

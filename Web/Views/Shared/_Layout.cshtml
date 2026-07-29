@@ -22,9 +22,18 @@
                 <a class="press-brand" asp-area="" asp-controller="Home" asp-action="Index">Literary Press</a>
                 <div class="press-nav-links">
                     <a class="press-nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                    <a class="press-nav-link" asp-area="" asp-controller="Posts" asp-action="Index" asp-route-PostStatus="Approved">Posts</a>
                     @if (User.Identity is not null && User.Identity.IsAuthenticated)
                     {
+                        @if (User.IsInRole("Author"))
+                        {
+                            <a class="press-nav-link" asp-area="" asp-controller="Posts" asp-action="Create">Write</a>
+                        }
                         <a class="press-nav-link" asp-area="" asp-controller="Profile" asp-action="Index">My Profile</a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a class="press-nav-link" asp-area="" asp-controller="Admin" asp-action="Index">Admin</a>
+                        }
                         <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                             <button type="submit" class="press-nav-link">Logout</button>
                         </form>

@@ -42,8 +42,6 @@
                 <p class="profile-bio profile-bio-empty">No biography yet.</p>
             }
 
-            <!-- Was missing entirely — Following()/Followers() actions existed
-                 with no link anywhere pointing at them. -->
             <div class="profile-follow-row">
                 <a asp-controller="Profile" asp-action="Followers" class="follow-link">Followers</a>
                 <span class="post-meta-sep">&middot;</span>
@@ -63,24 +61,30 @@
                 @foreach (var post in Model.Posts)
                 {
                     <li class="post-list-item">
-                        <div class="post-list-main">
-                            <h3 class="text-h3">@post.Title</h3>
-                            <p class="post-meta">
-                                @if (!string.IsNullOrEmpty(post.Category))
-                                {
-                                    <span>@post.Category</span>
-                                    <span class="post-meta-sep">&middot;</span>
-                                }
-                                <span>Updated @post.LastUpdateAt.ToString("MMM d, yyyy")</span>
-                            </p>
-                        </div>
-                        <div class="post-list-stats">
-                            <span title="Average rating">&#9733; @post.AvgRating.ToString("0.0")</span>
-                            <span title="Views">@post.ViewCount views</span>
-                        </div>
+                        <a asp-controller="Posts" asp-action="Details" asp-route-id="@post.Id" class="post-list-link">
+                            <div class="post-list-main">
+                                <h3 class="text-h3">@post.Title</h3>
+                                <p class="post-meta">
+                                    @if (!string.IsNullOrEmpty(post.Category))
+                                    {
+                                        <span>@post.Category</span>
+                                        <span class="post-meta-sep">&middot;</span>
+                                    }
+                                    <span>Updated @post.LastUpdatedAt.ToString("MMM d, yyyy")</span>
+                                </p>
+                            </div>
+                            <div class="post-list-stats">
+                                <span title="Average rating">&#9733; @post.AvgRating.ToString("0.0")</span>
+                                <span title="Views">@post.ViewCount views</span>
+                            </div>
+                        </a>
                     </li>
                 }
             </ul>
+            @if (Model.TotalPostsCount > 5)
+            {
+                <a asp-controller="Posts" asp-action="Index" asp-route-AuthorId="@Model.UserId" class="see-all-link">See all @Model.TotalPostsCount posts &rarr;</a>
+            }
         }
         else
         {

@@ -1,0 +1,53 @@
+@model Contract.PagedResult<Contract.PostDto>
+@{
+    ViewData["Title"] = "Pending Posts";
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+<link rel="stylesheet" href="~/css/posts.css" />
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-page">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="banner banner-error">@TempData["ErrorMessage"]</div>
+    }
+
+    <h1 class="text-h2">Pending review</h1>
+
+    @if (Model != null && Model.Items.Any())
+    {
+        <table class="admin-table">
+            <thead><tr><th>Title</th><th>Author</th><th>Submitted</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var post in Model.Items)
+                {
+                    <tr>
+                        <td>@post.Title</td>
+                        <td>@post.Author</td>
+                        <td>@post.LastUpdatedAt.ToString("MMM d, yyyy")</td>
+                        <td><a asp-controller="Posts" asp-action="Details" asp-route-id="@post.Id" class="btn btn-secondary">Review</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <nav class="pagination">
+            @if (Model.HasPreviousPage)
+            {
+                <a asp-action="PendingPosts" asp-route-page="@(Model.PageIndex - 1)" class="page-link">&larr; Previous</a>
+            }
+            <span class="page-status">Page @Model.PageIndex of @Model.TotalPages</span>
+            @if (Model.HasNextPage)
+            {
+                <a asp-action="PendingPosts" asp-route-page="@(Model.PageIndex + 1)" class="page-link">Next &rarr;</a>
+            }
+        </nav>
+    }
+    else
+    {
+        <p class="empty-state">Nothing waiting for review.</p>
+    }
+
+</div>

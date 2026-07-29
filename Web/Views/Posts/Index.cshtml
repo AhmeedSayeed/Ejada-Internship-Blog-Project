@@ -1,0 +1,80 @@
+@model Web.ViewModel.PostListViewModel
+@{
+    ViewData["Title"] = Model.AuthorId.HasValue ? $"Posts by {Model.AuthorName}" : "Posts";
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+<link rel="stylesheet" href="~/css/posts.css" />
+
+<div class="posts-page">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="banner banner-error">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (Model.AuthorId.HasValue)
+    {
+        <a asp-controller="Profile" asp-action="Details" asp-route-id="@Model.AuthorId" class="back-link">&larr; Back to @(Model.AuthorName ?? "profile")</a>
+        <h1 class="text-h1">Posts by @Model.AuthorName</h1>
+    }
+    else
+    {
+        <h1 class="text-h1">Posts</h1>
+    }
+
+    <form method="get" asp-action="Index" class="filter-bar">
+        @if (Model.AuthorId.HasValue)
+        {
+            <input type="hidden" name="AuthorId" value="@Model.AuthorId" />
+        }
+        <input type="text" name="Title" value="@Model.Title" placeholder="Search by title" class="filter-input" />
+        <input type="date" name="Date" value="@(Model.Date?.ToString("yyyy-MM-dd"))" class="filter-input" />
+        <select name="SortBy" class="filter-input">
+            <option value="recent" selected="@(Model.SortBy != "rating")">Most recent</option>
+            <option value="rating" selected="@(Model.SortBy == "rating")">Top rated</option>
+        </select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+    </form>
+
+    @if (Model.Items.Any())
+    {
+        <div class="post-grid">
+            @foreach (var post in Model.Items)
+            {
+                <a asp-action="Details" asp-route-id="@post.Id" class="post-card">
+                    <h2 class="text-h3">@post.Title</h2>
+                    <p class="post-card-meta">
+                        by @post.Author
+                        @if (!string.IsNullOrEmpty(post.Category))
+                        {
+                            <span class="post-meta-sep">&middot;</span> @post.Category
+                        }
+                    </p>
+                    <p class="post-card-stats">
+                        <span>&#9733; @post.AvgRating.ToString("0.0")</span>
+                        <span>@post.ViewCount views</span>
+                        <span>@post.LastUpdatedAt.ToString("MMM d, yyyy")</span>
+                    </p>
+                </a>
+            }
+        </div>
+
+        <nav class="pagination">
+            @if (Model.HasPreviousPage)
+            {
+                <a asp-action="Index" asp-all-route-data="@Web.Helpers.PostQueryRoute.Build(Model, Model.PageIndex - 1)" class="page-link">&larr; Previous</a>
+            }
+            <span class="page-status">Page @Model.PageIndex of @Model.TotalPages</span>
+            @if (Model.HasNextPage)
+            {
+                <a asp-action="Index" asp-all-route-data="@Web.Helpers.PostQueryRoute.Build(Model, Model.PageIndex + 1)" class="page-link">Next &rarr;</a>
+            }
+        </nav>
+    }
+    else
+    {
+        <p class="empty-state">No posts found.</p>
+    }
+
+</div>

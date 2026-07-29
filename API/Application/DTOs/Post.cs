@@ -1,3 +1,5 @@
+using API.Domain.Enums;
+
 namespace API.Application.DTOs;
 
 public record CreatePostDto(
@@ -7,7 +9,6 @@ public record CreatePostDto(
 );
 
 public record UpdatePostDto(
-    int PostId,
     string Title,
     string Content,
     int? CategoryId
@@ -25,6 +26,7 @@ public record PostDto(
     string? Category,
     double AvgRating,
     int ViewCount,
+    PostStatus Status,
     DateTime LastUpdatedAt
 );
 
@@ -45,6 +47,7 @@ public record PostDetailsDto(
     int ViewCount,
     double AvgRating,
     int RatingCount,
+    PostStatus Status,
     DateTime? SubmittedAt,
     DateTime? PublishedAt,
     DateTime CreatedAt,

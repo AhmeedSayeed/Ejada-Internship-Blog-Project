@@ -1,10 +1,11 @@
 using API.Domain.Constants;
 using API.Domain.Enums;
 using API.Domain.Models;
-using Blog_Project.Application.DTOs;
+using API.Application.DTOs;
 using Infrastructure.Repository;
 using Infrastructure.Specifications.Posts;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace API.Application.Services
 {
@@ -25,7 +26,6 @@ namespace API.Application.Services
         {
             var post = _mapper.Map<Post>(postDto);
 
-            // Validation
             var author = await _userManager.FindByIdAsync(authorId.ToString());
             if (author == null)
                 throw new Exception(ErrorMessages.AuthorNotFound);
@@ -52,7 +52,8 @@ namespace API.Application.Services
 
             return _mapper.Map<PostDto>(post);
         }
-        public async Task<PostDto?> UpdatePostAsync(int PostId,UpdatePostDto postDto, int userId)
+
+        public async Task<PostDto?> UpdatePostAsync(int PostId, UpdatePostDto postDto, int userId)
         {
             if (postDto.CategoryId.HasValue)
             {
@@ -105,29 +106,30 @@ namespace API.Application.Services
         public async Task<IEnumerable<PostDto>> GetAllPostsAsync()
         {
             var posts = await _unitOfWork.Repository<Post, int>()
-                .FindAsync(p => p.Status == PostStatus.Approved);
+                .FindAsync(p => p.Status == PostStatus.Approved, includes: p => p.Author);
 
             return _mapper.Map<IEnumerable<PostDto>>(posts);
         }
 
-        public async Task<PostDetailsDto?> GetPostByIdAsync(int postId)
+        public async Task<PostDetailsDto?> GetPostByIdAsync(int postId, bool isAdmin, int? requestingUserId)
         {
             var post = await _unitOfWork.Repository<Post, int>()
-                .GetByIdAsync(postId);
+                .GetByIdAsync(postId, includes: p => p.Author);
 
             if (post == null)
                 throw new Exception(ErrorMessages.PostNotFound);
-            if (post.Status != PostStatus.Approved)
-            {
+
+            bool isOwner = requestingUserId.HasValue && post.AuthorId == requestingUserId.Value;
+
+            if (post.Status != PostStatus.Approved && !isOwner && !isAdmin)
                 throw new Exception(ErrorMessages.PostNotFound);
-            }
 
             return _mapper.Map<PostDetailsDto>(post);
         }
 
         public async Task<IEnumerable<PostDto>> GetPostsByAuthorIdAsync(int AuthorId)
         {
-            var posts = await _unitOfWork.Repository<Post, int>().FindAsync(p => p.AuthorId == AuthorId&&p.Status== PostStatus.Approved);
+            var posts = await _unitOfWork.Repository<Post, int>().FindAsync(p => p.AuthorId == AuthorId && p.Status == PostStatus.Approved, includes: p => p.Author);
 
             return _mapper.Map<IEnumerable<PostDto>>(posts);
         }
@@ -138,6 +140,7 @@ namespace API.Application.Services
 
             return _mapper.Map<IEnumerable<PostDto>>(posts);
         }
+
         public async Task<PostDto?> SubmitPostAsync(int postId, int userId)
         {
             var post = await _unitOfWork.Repository<Post, int>()
@@ -167,10 +170,13 @@ namespace API.Application.Services
                 throw new Exception(ErrorMessages.PostNotFound);
 
             post.Status = PostStatus.Approved;
+            post.PublishedAt = DateTime.UtcNow;
+            post.ReviewedByAdminId = UserId;
             _unitOfWork.Repository<Post, int>().Update(post);
             await _unitOfWork.SaveChangesAsync();
             return _mapper.Map<PostDto>(post);
         }
+
         public Task<IEnumerable<PostDto>> GetPostsByTagsAsync(int TagId)
         {
             throw new NotImplementedException();
@@ -183,7 +189,8 @@ namespace API.Application.Services
             if (post == null)
                 throw new Exception(ErrorMessages.PostNotFound);
 
-            post.Status = PostStatus.Approved;
+            post.Status = PostStatus.Rejected;
+            post.ReviewedByAdminId = UserId;
             _unitOfWork.Repository<Post, int>().Update(post);
             await _unitOfWork.SaveChangesAsync();
             return _mapper.Map<PostDto>(post);
@@ -195,13 +202,34 @@ namespace API.Application.Services
 
             var posts = await _unitOfWork
                 .Repository<Post, int>()
-                .GetPagedAsync(query.Page, query.PageSize, spec);
+                .GetPagedAsync(query.Page, query.PageSize, spec, includes: p => p.Author);
             return new PagedResult<PostDto>(
                 _mapper.Map<List<PostDto>>(posts.Items),
                 posts.TotalCount,
                 posts.PageIndex,
                 posts.PageSize);
+        }
+        public async Task<PagedResult<PostDto>> GetPendingPostsAsync(int page, int pageSize)
+        {
+            var spec = new PendingPostsSpecification();
+            var posts = await _unitOfWork.Repository<Post, int>().GetPagedAsync(page, pageSize, spec, includes: p => p.Author);
+            return new PagedResult<PostDto>(
+                _mapper.Map<List<PostDto>>(posts.Items),
+                posts.TotalCount,
+                posts.PageIndex,
+                posts.PageSize);
+        }
 
+        public async Task<DashboardStatsDto> GetDashboardStatsAsync()
+        {
+            var q = _unitOfWork.Repository<Post, int>().Query();
+            var total = await q.CountAsync();
+            var pending = await q.CountAsync(p => p.Status == PostStatus.PendingApproval);
+            var approved = await q.CountAsync(p => p.Status == PostStatus.Approved);
+            var rejected = await q.CountAsync(p => p.Status == PostStatus.Rejected);
+            var recent = await q.OrderByDescending(p => p.CreatedAt).Take(10).ToListAsync();
+
+            return new DashboardStatsDto(total, pending, approved, rejected, _mapper.Map<List<PostDto>>(recent));
         }
     }
 }

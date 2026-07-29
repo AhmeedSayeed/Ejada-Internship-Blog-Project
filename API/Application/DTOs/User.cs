@@ -69,6 +69,7 @@ public record MyProfileResponseDto
     public string? ProfileImageUrl { get; init; }
     public string? Bio { get; init; }
     public IEnumerable<PostDto>? Posts { get; init; } = new List<PostDto>();
+    public int TotalPostsCount { get; init; }
     public DateTime CreatedAt { get; init; }
 }
 
@@ -80,6 +81,7 @@ public record PublicProfileResponseDto
     public string? ProfileImageUrl { get; init; }
     public string? Bio { get; init; }
     public IEnumerable<PostDto>? Posts { get; init; } = new List<PostDto>();
+    public int TotalPostsCount { get; init; }
 }
 
 // Used for POST /api/users/me/profile-image

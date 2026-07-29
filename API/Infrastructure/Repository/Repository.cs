@@ -90,9 +90,10 @@ public class Repository<TEntity, TKey> : IRepository<TEntity, TKey> where TEntit
         => asNoTracking ? DbSet.AsNoTracking() : DbSet;
 
     public virtual async Task<PagedResult<TEntity>> GetPagedAsync(
-        int pageIndex, int pageSize, ISpecification<TEntity>? spec = null, CancellationToken ct = default)
+        int pageIndex, int pageSize, ISpecification<TEntity>? spec = null, CancellationToken ct = default, params Expression<Func<TEntity, object>>[] includes)
     {
         var query = spec is null ? DbSet.AsQueryable() : ApplySpec(spec, applyPaging: false);
+        query = includes.Aggregate(query, (current, include) => current.Include(include));
 
         var totalCount = await query.CountAsync(ct);
 

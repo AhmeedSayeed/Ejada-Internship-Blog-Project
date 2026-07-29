@@ -1,7 +1,9 @@
-﻿using Blog_Project.Application.Interfaces;
+﻿using API;
+using Blog_Project.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Blog_Project.Api.Controllers
 {
@@ -21,28 +23,48 @@ namespace Blog_Project.Api.Controllers
         [Authorize(Roles = "Reader")]
         public async Task<ActionResult<CommentDetailsDto>> CreateLike(int postId)
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var createdLike = await _likeService.CreateLikeAsync(postId, userId);
-            return Ok(createdLike);
+            try
+            {
+                var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                var createdLike = await _likeService.CreateLikeAsync(postId, userId);
+                return Ok(createdLike);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ApiErrors.From(new[] { ex.Message }));
+            }
         }
+
         [HttpDelete]
         [Route("{postId}/Like")]
         [Authorize(Roles = "Reader,Admin")]
         public async Task<ActionResult> DeleteLike(int postId)
         {
-            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            if (userId == 0)
-            { return Unauthorized(); }
-            var like = await _likeService.DeleteLikeAsync(postId, userId);
-            return Ok(like);
-
+            try
+            {
+                int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                var like = await _likeService.DeleteLikeAsync(postId, userId);
+                return Ok(like);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ApiErrors.From(new[] { ex.Message }));
+            }
         }
+
         [HttpGet]
         [Route("{postId}/Likes")]
         public async Task<ActionResult<int>> GetLikes(int postId)
         {
-            var likesCount = await _likeService.GetLikesAsync(postId);
-            return Ok(likesCount);
+            try
+            {
+                var likesCount = await _likeService.GetLikesAsync(postId);
+                return Ok(likesCount);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ApiErrors.From(new[] { ex.Message }));
+            }
         }
     }
 }

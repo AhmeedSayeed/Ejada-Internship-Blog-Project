@@ -7,7 +7,7 @@ namespace API.Middlewares
     public class ExceptionMiddleware(RequestDelegate next)
     {
         private readonly RequestDelegate _next = next;
-        
+
 
         public async Task InvokeAsync(HttpContext context)
         {
@@ -34,7 +34,7 @@ namespace API.Middlewares
                     ErrorMessages.UnauthorizedPostDelete =>
                         StatusCodes.Status403Forbidden,
 
-                        ErrorMessages.DraftOnly => StatusCodes.Status400BadRequest,
+                    ErrorMessages.DraftOnly => StatusCodes.Status400BadRequest,
                     ErrorMessages.InvalidComment => StatusCodes.Status400BadRequest,
 
                     ErrorMessages.InvalidImg => StatusCodes.Status400BadRequest,

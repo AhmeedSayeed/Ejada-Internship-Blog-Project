@@ -1,0 +1,57 @@
+@model List<Contract.AdminUserSummaryDto>
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+<link rel="stylesheet" href="~/css/posts.css" />
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-page">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="banner banner-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="banner banner-error">@TempData["ErrorMessage"]</div>
+    }
+
+    <h1 class="text-h2">Manage users</h1>
+
+    <table class="admin-table">
+        <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.UserName</td>
+                    <td>@user.Email</td>
+                    <td>
+                        <form asp-action="ChangeRole" method="post" class="inline-form role-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@user.UserId" />
+                            <select name="role" class="filter-input" onchange="this.form.submit()">
+                                <option value="Reader" selected="@(user.Role == "Reader")">Reader</option>
+                                <option value="Author" selected="@(user.Role == "Author")">Author</option>
+                                <option value="Admin" selected="@(user.Role == "Admin")">Admin</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td>@(user.IsSuspended ? "Suspended" : "Active")</td>
+                    <td>@user.CreatedAt.ToString("MMM d, yyyy")</td>
+                    <td>
+                        <form asp-action="Suspend" method="post" class="inline-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@user.UserId" />
+                            <input type="hidden" name="suspend" value="@(!user.IsSuspended)" />
+                            <button type="submit" class="btn btn-ghost">@(user.IsSuspended ? "Unsuspend" : "Suspend")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>

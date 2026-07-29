@@ -18,6 +18,11 @@ namespace Web.Mappings
             CreateMap<UpdateProfileViewModel, UpdateProfileDto>();
 
             CreateMap<PublicProfileResponseDto, PublicProfileViewModel>();
+
+            CreateMap<PostDetailsDto, PostDetailsViewModel>();
+            CreateMap<PostDetailsDto, PostFormViewModel>();
+            CreateMap<PostFormViewModel, CreatePostDto>();
+            CreateMap<PostFormViewModel, UpdatePostDto>();
         }
     }
 }

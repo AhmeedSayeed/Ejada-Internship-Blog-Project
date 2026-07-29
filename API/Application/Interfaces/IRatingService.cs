@@ -1,4 +1,4 @@
-﻿namespace Blog_Project.Application.Interfaces
+﻿namespace API.Application.Interfaces
 {
     public interface IRatingService
     {

@@ -1,7 +1,9 @@
-﻿using Blog_Project.Application.Interfaces;
+﻿using API;
+using Blog_Project.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Blog_Project.Api.Controllers
 {
@@ -10,7 +12,6 @@ namespace Blog_Project.Api.Controllers
     public class RatingController : ControllerBase
     {
         private readonly IRatingService _ratingService;
-
 
         public RatingController(IRatingService ratingService)
         {
@@ -22,18 +23,33 @@ namespace Blog_Project.Api.Controllers
         [Authorize(Roles = "Reader")]
         public async Task<ActionResult<RatingDetailsDto>> CreateRating(int postId, CreateRatingDto ratingDto)
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var createdRating = await _ratingService.CreateRatingAsync(postId, ratingDto, userId);
-            return Ok(createdRating);
+            try
+            {
+                var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                var createdRating = await _ratingService.CreateRatingAsync(postId, ratingDto, userId);
+                return Ok(createdRating);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ApiErrors.From(new[] { ex.Message }));
+            }
         }
+
         [HttpPut]
         [Route("{postId}/Rating")]
         [Authorize(Roles = "Reader")]
         public async Task<ActionResult<RatingDetailsDto>> UpdateRating(int postId, UpdateRatingDto ratingDto)
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var Rating = await _ratingService.UpdateRatingAsync(postId, ratingDto, userId);
-            return Ok(Rating);
+            try
+            {
+                var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                var rating = await _ratingService.UpdateRatingAsync(postId, ratingDto, userId);
+                return Ok(rating);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ApiErrors.From(new[] { ex.Message }));
+            }
         }
     }
-    }
+}

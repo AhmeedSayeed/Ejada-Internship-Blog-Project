@@ -52,6 +52,18 @@ namespace Web
             })
             .AddHttpMessageHandler<ApiAuthHandler>();
 
+            builder.Services.AddHttpClient<IPostsApiClient, PostsApiClient>(client =>
+            {
+                client.BaseAddress = new Uri(apiBaseUrl!);
+            })
+            .AddHttpMessageHandler<ApiAuthHandler>();
+
+            builder.Services.AddHttpClient<IAdminApiClient, AdminApiClient>(client =>
+            {
+                client.BaseAddress = new Uri(apiBaseUrl!);
+            })
+            .AddHttpMessageHandler<ApiAuthHandler>();
+
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddTransient<ApiAuthHandler>();
 

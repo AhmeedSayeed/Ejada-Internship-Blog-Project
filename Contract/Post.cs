@@ -1,22 +1,53 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace Contract;
 
-public record CreatePostDto(string Title, string Content, int? CategoryId);
-public record UpdatePostDto(int PostId, string Title, string Content, int? CategoryId);
-public record UpdatePostStatusDto(string Status);
+public record CreatePostDto(
+    string Title,
+    string Content,
+    int? CategoryId
+);
+
+public record UpdatePostDto(
+    string Title,
+    string Content,
+    int? CategoryId
+);
+
+public record UpdatePostStatusDto(
+    string Status
+);
 
 public record PostDto(
-    int Id, string Title, string Author, string Content, string? Category,
-    double AvgRating, int ViewCount, DateTime LastUpdateAt
+    int Id,
+    string Title,
+    string Author,
+    string Content,
+    string? Category,
+    double AvgRating,
+    int ViewCount,
+    string Status,
+    DateTime LastUpdatedAt
 );
 
 public record PostDetailsDto(
-    int Id, string Title, string Content, int? CategoryId, string? CategoryName,
-    int AuthorId, string AuthorUserName, string AuthorEmail, string? AuthorProfileImageUrl,
-    int? ReviewedByAdminId, string? ReviewedByAdminUserName, string? ReviewedByAdminEmail,
-    string? ReviewedByAdminProfileImageUrl, int ViewCount, double AvgRating, int RatingCount,
-    DateTime? SubmittedAt, DateTime? PublishedAt, DateTime CreatedAt, DateTime LastUpdatedAt
+    int Id,
+    string Title,
+    string Content,
+    int? CategoryId,
+    string? CategoryName,
+    int AuthorId,
+    string AuthorUserName,
+    string AuthorEmail,
+    string? AuthorProfileImageUrl,
+    int? ReviewedByAdminId,
+    string? ReviewedByAdminUserName,
+    string? ReviewedByAdminEmail,
+    string? ReviewedByAdminProfileImageUrl,
+    int ViewCount,
+    double AvgRating,
+    int RatingCount,
+    string Status,
+    DateTime? SubmittedAt,
+    DateTime? PublishedAt,
+    DateTime CreatedAt,
+    DateTime LastUpdatedAt
 );

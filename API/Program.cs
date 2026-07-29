@@ -25,6 +25,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace API
 {
@@ -38,6 +39,10 @@ namespace API
             builder.Services.AddControllers(options =>
             {
                 options.Filters.Add<ValidationFilter>();
+            })
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
             });
 
             builder.Services.Configure<ApiBehaviorOptions>(options =>
@@ -99,7 +104,7 @@ namespace API
 
             });
 
-           
+
 
             builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
@@ -108,10 +113,11 @@ namespace API
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IUserProfileService, UserProfileService>();
             builder.Services.AddScoped<IPostService, PostService>();
-            builder.Services.AddScoped<IPostImgService ,PostImgService>();
+            builder.Services.AddScoped<IPostImgService, PostImgService>();
             builder.Services.AddScoped<ICommentService, CommentService>();
-            builder.Services.AddScoped<ILikeService , LikeService>() ;
-            builder.Services.AddScoped<IRatingService , RatingService>() ;
+            builder.Services.AddScoped<ILikeService, LikeService>();
+            builder.Services.AddScoped<IRatingService, RatingService>();
+            builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 
 
 
@@ -150,7 +156,7 @@ namespace API
             }
 
             app.UseHttpsRedirection();
-            
+
 
             app.UseStaticFiles();
 

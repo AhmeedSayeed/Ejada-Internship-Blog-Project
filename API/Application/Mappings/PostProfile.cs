@@ -11,8 +11,7 @@ public class PostProfile : Profile
         CreateMap<CreatePostDto, Post>();
 
 
-        CreateMap<UpdatePostDto, Post>()
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.PostId));
+        CreateMap<UpdatePostDto, Post>();
 
         // Entity -> DTO
         CreateMap<Post, PostDto>()

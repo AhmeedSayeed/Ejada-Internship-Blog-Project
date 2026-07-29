@@ -4,7 +4,7 @@ using Blog_Project.Application.Interfaces;
 using Infrastructure.UnitOfWork;
 using Microsoft.EntityFrameworkCore;
 
-namespace Blog_Project.Application.Services
+namespace API.Application.Services
 {
     public class RatingService : IRatingService
     {
@@ -31,7 +31,7 @@ namespace Blog_Project.Application.Services
             return post.AvgRating;
         }
 
-        public  async Task<RatingDetailsDto> CreateRatingAsync(int postId, CreateRatingDto ratingDto, int userId)
+        public async Task<RatingDetailsDto> CreateRatingAsync(int postId, CreateRatingDto ratingDto, int userId)
         {
             var post = await _unitOfWork.Repository<Post, int>().GetByIdAsync(postId);
             if (post == null)
@@ -42,7 +42,7 @@ namespace Blog_Project.Application.Services
             {
                 throw new Exception(ErrorMessages.PostNotFound);
             }
-            if(post.AuthorId == userId)
+            if (post.AuthorId == userId)
             {
                 throw new Exception(ErrorMessages.Unauthorized);
             }
@@ -50,7 +50,7 @@ namespace Blog_Project.Application.Services
                 .FirstOrDefaultAsync(r =>
                     r.PostId == postId &&
                     r.UserId == userId);
-            if(existingRating!=null)
+            if (existingRating != null)
             {
                 existingRating.Score = ratingDto.Score;
                 _unitOfWork.Repository<Rating, int>().Update(existingRating);
@@ -103,13 +103,13 @@ namespace Blog_Project.Application.Services
                 throw new Exception(ErrorMessages.PostNotFound);
             }
             var rate = await _unitOfWork.Repository<Rating, int>()
-                .FirstOrDefaultAsync(r=>r.UserId ==userId&&r.PostId ==postId);
-            if(rate == null)
+                .FirstOrDefaultAsync(r => r.UserId == userId && r.PostId == postId);
+            if (rate == null)
             {
                 throw new Exception(ErrorMessages.RateNotFound);
             }
             rate.Score = ratingDto.Score;
-             _unitOfWork.Repository<Rating, int>().Update(rate);
+            _unitOfWork.Repository<Rating, int>().Update(rate);
             await _unitOfWork.SaveChangesAsync();
             post.AvgRating = await _unitOfWork.Repository<Rating, int>()
             .Query()

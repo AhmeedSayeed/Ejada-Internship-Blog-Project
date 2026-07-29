@@ -1,0 +1,74 @@
+@model Web.ViewModel.PostDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+<link rel="stylesheet" href="~/css/posts.css" />
+
+<div class="posts-page post-details">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="banner banner-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="banner banner-error">@TempData["ErrorMessage"]</div>
+    }
+
+    <span class="status-badge status-@Model.Status.ToLower()">@Web.Helpers.StatusDisplay.Format(Model.Status)</span>
+    <h1 class="text-h1">@Model.Title</h1>
+    <p class="post-details-byline">
+        by <a asp-controller="Profile" asp-action="Details" asp-route-id="@Model.AuthorId">@Model.AuthorUserName</a>
+        &middot; @Model.LastUpdatedAt.ToString("MMM d, yyyy")
+    </p>
+
+    @if (Model.CanEdit || Model.CanDelete || Model.CanSubmit || Model.CanModerate)
+    {
+        <div class="post-actions">
+            @if (Model.CanEdit)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-secondary">Edit</a>
+            }
+            @if (Model.CanSubmit)
+            {
+                <form asp-action="Submit" asp-route-id="@Model.Id" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary">Submit for review</button>
+                </form>
+            }
+            @if (Model.CanModerate)
+            {
+                <form asp-action="Approve" asp-route-id="@Model.Id" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary">Approve</button>
+                </form>
+                <form asp-action="Reject" asp-route-id="@Model.Id" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-ghost">Reject</button>
+                </form>
+            }
+            @if (Model.CanDelete)
+            {
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="inline-form"
+                      onsubmit="return confirm('Delete this post? This cannot be undone.');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-ghost">Delete</button>
+                </form>
+            }
+        </div>
+    }
+
+    <div class="post-content">@Html.Raw(Model.Content)</div>
+
+    <div class="post-details-stats">
+        <span>&#9733; @Model.AvgRating.ToString("0.0") (@Model.RatingCount ratings)</span>
+        <span>@Model.ViewCount views</span>
+        @if (!string.IsNullOrEmpty(Model.CategoryName))
+        {
+            <span>@Model.CategoryName</span>
+        }
+    </div>
+
+</div>
