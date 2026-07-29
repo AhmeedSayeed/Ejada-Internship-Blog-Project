@@ -2,6 +2,7 @@
 using Contract;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Security.Claims;
 using Web.ApiClients;
 using Web.ViewModel;
@@ -131,6 +132,22 @@ namespace Web.Controllers
             return RedirectToAction("Edit", new { id = response.Data!.Id });
         }
 
+        private async Task<IEnumerable<SelectListItem>> GetAvailableCategoriesAsync()
+        {
+            var response = await categoryApiClient.GetAllAsync();
+
+            if (response.IsSuccess && response.Data != null)
+            {
+                return response.Data.Select(c => new SelectListItem
+                {
+                    Value = c.Id.ToString(),
+                    Text = c.Name
+                });
+            }
+
+            return new List<SelectListItem>();
+        }
+
         // GET/POST: /Posts/Edit/5
         [HttpGet]
         [Authorize(Roles = "Author")]
@@ -151,6 +168,8 @@ namespace Web.Controllers
 
             var viewModel = mapper.Map<PostFormViewModel>(response.Data);
 
+            viewModel.AvailableCategories = await GetAvailableCategoriesAsync();
+
             var imagesResponse = await postsApiClient.GetImagesAsync(id);
             if (imagesResponse.IsSuccess)
                 viewModel.Images = imagesResponse.Data ?? Enumerable.Empty<GetPostImageDto>();
@@ -164,7 +183,10 @@ namespace Web.Controllers
         public async Task<IActionResult> Edit(int id, PostFormViewModel viewModel)
         {
             if (!ModelState.IsValid)
+            {
+                viewModel.AvailableCategories = await GetAvailableCategoriesAsync();
                 return View(viewModel);
+            }
 
             var dto = mapper.Map<UpdatePostDto>(viewModel);
             var response = await postsApiClient.UpdatePostAsync(id, dto);
@@ -173,6 +195,7 @@ namespace Web.Controllers
             {
                 foreach (var error in response.Errors ?? new List<string>())
                     ModelState.AddModelError(string.Empty, error);
+                viewModel.AvailableCategories = await GetAvailableCategoriesAsync();
                 return View(viewModel);
             }
 

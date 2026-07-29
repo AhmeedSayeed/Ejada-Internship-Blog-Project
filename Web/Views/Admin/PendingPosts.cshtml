@@ -19,13 +19,31 @@
     @if (Model != null && Model.Items.Any())
     {
         <table class="admin-table">
-            <thead><tr><th>Title</th><th>Author</th><th>Submitted</th><th></th></tr></thead>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th>Submitted</th>
+                    <th></th>
+                </tr>
+            </thead>
             <tbody>
                 @foreach (var post in Model.Items)
                 {
                     <tr>
                         <td>@post.Title</td>
                         <td>@post.Author</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(post.Category))
+                            {
+                                <span class="category-label">@post.Category</span>
+                            }
+                            else
+                            {
+                                <span class="category-label" style="opacity: 0.5;">Uncategorized</span>
+                            }
+                        </td>
                         <td>@post.LastUpdatedAt.ToString("MMM d, yyyy")</td>
                         <td><a asp-controller="Posts" asp-action="Details" asp-route-id="@post.Id" class="btn btn-secondary">Review</a></td>
                     </tr>

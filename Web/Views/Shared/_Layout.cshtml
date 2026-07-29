@@ -3,8 +3,9 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Fine Literary Press</title>
+    <title>@ViewData["Title"] - Nexus Press</title>
     
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪶</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500;1,9..144,600&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -19,7 +20,9 @@
     <header>
         <nav class="press-navbar">
             <div class="container press-nav-content">
-                <a class="press-brand" asp-area="" asp-controller="Home" asp-action="Index">Literary Press</a>
+                <a class="press-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="ph ph-feather"></i> Nexus Press
+                </a>
                 <div class="press-nav-links">
                     <a class="press-nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                     <a class="press-nav-link" asp-area="" asp-controller="Posts" asp-action="Index" asp-route-PostStatus="Approved">Posts</a>

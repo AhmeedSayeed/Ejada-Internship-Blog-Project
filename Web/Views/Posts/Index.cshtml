@@ -44,11 +44,11 @@
             {
                 <a asp-action="Details" asp-route-id="@post.Id" class="post-card">
                     <h2 class="text-h3">@post.Title</h2>
-                    <p class="post-card-meta">
-                        by @post.Author
+                    <p class="post-card-meta" style="display: flex; align-items: center; gap: 0.75rem;">
+                        <span>by @post.Author</span>
                         @if (!string.IsNullOrEmpty(post.Category))
                         {
-                            <span class="post-meta-sep">&middot;</span> @post.Category
+                            <span class="category-label">@post.Category</span>
                         }
                     </p>
                     <p class="post-card-stats">
