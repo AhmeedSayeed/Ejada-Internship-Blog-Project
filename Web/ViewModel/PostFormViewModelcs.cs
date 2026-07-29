@@ -1,5 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Contract;
+﻿using Contract;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.DataAnnotations;
 
 namespace Web.ViewModel
 {
@@ -17,6 +18,7 @@ namespace Web.ViewModel
 
         public int? CategoryId { get; set; }
 
+        public IEnumerable<SelectListItem> AvailableCategories { get; set; } = new List<SelectListItem>();
         public IEnumerable<GetPostImageDto> Images { get; set; } = new List<GetPostImageDto>();
     }
 }

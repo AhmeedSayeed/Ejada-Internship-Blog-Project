@@ -101,7 +101,7 @@ namespace API
                 config.AddProfile<CommentProfile>();
                 config.AddProfile<LikeProfile>();
                 config.AddProfile<RatingProfile>();
-
+                config.AddProfile<CategoryProfile>();
             });
 
 
@@ -118,6 +118,7 @@ namespace API
             builder.Services.AddScoped<ILikeService, LikeService>();
             builder.Services.AddScoped<IRatingService, RatingService>();
             builder.Services.AddScoped<IAdminUserService, AdminUserService>();
+            builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 
 

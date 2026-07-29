@@ -106,7 +106,7 @@ namespace API.Application.Services
         public async Task<IEnumerable<PostDto>> GetAllPostsAsync()
         {
             var posts = await _unitOfWork.Repository<Post, int>()
-                .FindAsync(p => p.Status == PostStatus.Approved, includes: p => p.Author);
+                .FindAsync(p => p.Status == PostStatus.Approved, includes: [p => p.Author, p => p.Category]);
 
             return _mapper.Map<IEnumerable<PostDto>>(posts);
         }
@@ -114,7 +114,7 @@ namespace API.Application.Services
         public async Task<PostDetailsDto?> GetPostByIdAsync(int postId, bool isAdmin, int? requestingUserId)
         {
             var post = await _unitOfWork.Repository<Post, int>()
-                .GetByIdAsync(postId, includes: p => p.Author);
+                .GetByIdAsync(postId, includes: [p => p.Author, p => p.Category]);
 
             if (post == null)
                 throw new Exception(ErrorMessages.PostNotFound);
@@ -129,14 +129,14 @@ namespace API.Application.Services
 
         public async Task<IEnumerable<PostDto>> GetPostsByAuthorIdAsync(int AuthorId)
         {
-            var posts = await _unitOfWork.Repository<Post, int>().FindAsync(p => p.AuthorId == AuthorId && p.Status == PostStatus.Approved, includes: p => p.Author);
+            var posts = await _unitOfWork.Repository<Post, int>().FindAsync(p => p.AuthorId == AuthorId && p.Status == PostStatus.Approved, includes: [p => p.Author, p => p.Category]);
 
             return _mapper.Map<IEnumerable<PostDto>>(posts);
         }
 
         public async Task<IEnumerable<PostDto>> GetPostsByCategoryIdAsync(int CategoryId)
         {
-            var posts = await _unitOfWork.Repository<Post, int>().FindAsync(p => p.CategoryId == CategoryId && p.Status == PostStatus.Approved);
+            var posts = await _unitOfWork.Repository<Post, int>().FindAsync(p => p.CategoryId == CategoryId && p.Status == PostStatus.Approved, includes: [p => p.Author, p => p.Category]);
 
             return _mapper.Map<IEnumerable<PostDto>>(posts);
         }
@@ -202,7 +202,7 @@ namespace API.Application.Services
 
             var posts = await _unitOfWork
                 .Repository<Post, int>()
-                .GetPagedAsync(query.Page, query.PageSize, spec, includes: p => p.Author);
+                .GetPagedAsync(query.Page, query.PageSize, spec, includes: [p => p.Author, p => p.Category]);
             return new PagedResult<PostDto>(
                 _mapper.Map<List<PostDto>>(posts.Items),
                 posts.TotalCount,
@@ -212,7 +212,7 @@ namespace API.Application.Services
         public async Task<PagedResult<PostDto>> GetPendingPostsAsync(int page, int pageSize)
         {
             var spec = new PendingPostsSpecification();
-            var posts = await _unitOfWork.Repository<Post, int>().GetPagedAsync(page, pageSize, spec, includes: p => p.Author);
+            var posts = await _unitOfWork.Repository<Post, int>().GetPagedAsync(page, pageSize, spec, includes: [p => p.Author, p => p.Category]);
             return new PagedResult<PostDto>(
                 _mapper.Map<List<PostDto>>(posts.Items),
                 posts.TotalCount,
@@ -222,7 +222,7 @@ namespace API.Application.Services
 
         public async Task<DashboardStatsDto> GetDashboardStatsAsync()
         {
-            var q = _unitOfWork.Repository<Post, int>().Query();
+            var q = _unitOfWork.Repository<Post, int>().Query().Include(p => p.Author).Include(p => p.Category);
             var total = await q.CountAsync();
             var pending = await q.CountAsync(p => p.Status == PostStatus.PendingApproval);
             var approved = await q.CountAsync(p => p.Status == PostStatus.Approved);

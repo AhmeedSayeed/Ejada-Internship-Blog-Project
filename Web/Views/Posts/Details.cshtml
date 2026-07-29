@@ -17,7 +17,14 @@
         <div class="banner banner-error">@TempData["ErrorMessage"]</div>
     }
 
-    <span class="status-badge status-@Model.Status.ToLower()">@Web.Helpers.StatusDisplay.Format(Model.Status)</span>
+    <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem;">
+        <span class="status-badge status-@Model.Status.ToLower()" style="margin-bottom: 0;">@Web.Helpers.StatusDisplay.Format(Model.Status)</span>
+    
+        @if (!string.IsNullOrEmpty(Model.CategoryName))
+        {
+            <span class="category-label">@Model.CategoryName</span>
+        }
+    </div>
     <h1 class="text-h1">@Model.Title</h1>
     <p class="post-details-byline">
         by <a asp-controller="Profile" asp-action="Details" asp-route-id="@Model.AuthorId">@Model.AuthorUserName</a>
