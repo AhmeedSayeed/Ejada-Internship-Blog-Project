@@ -66,5 +66,21 @@ namespace Blog_Project.Api.Controllers
                 return BadRequest(ApiErrors.From(new[] { ex.Message }));
             }
         }
+        [HttpGet]
+        [Route("{postId}/is-liked")]
+        public async Task<ActionResult<bool>> IsLiked(int postId)
+        {
+            try
+            {
+                var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                var like = await _likeService.IsLike(postId,userId);
+                return Ok(like);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ApiErrors.From(new[] { ex.Message }));
+            }
+        }
+
     }
 }

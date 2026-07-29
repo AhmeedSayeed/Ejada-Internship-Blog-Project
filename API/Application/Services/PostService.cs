@@ -201,8 +201,16 @@ namespace API.Application.Services
             var spec = new PostFilterSpecification(query);
 
             var posts = await _unitOfWork
-                .Repository<Post, int>()
-                .GetPagedAsync(query.Page, query.PageSize, spec, includes: p => p.Author);
+             .Repository<Post, int>()
+             .GetPagedAsync(
+                 query.Page,
+                 query.PageSize,
+                 spec,
+                 default
+                 , p => p.Author,
+                 p => p.Likes
+             );
+
             return new PagedResult<PostDto>(
                 _mapper.Map<List<PostDto>>(posts.Items),
                 posts.TotalCount,

@@ -9,7 +9,7 @@ using Web.ViewModel;
 namespace Web.Controllers
 {
     public class PostsController(IPostsApiClient postsApiClient,
-        IUserProfileApiClient userProfileApiClient,
+        IUserProfileApiClient userProfileApiClient, ILikeApiClient likeApiClient,
         IMapper mapper) : Controller
     {
         private int? GetCurrentUserId()
@@ -97,6 +97,17 @@ namespace Web.Controllers
             viewModel.CanDelete = viewModel.IsOwner;
             viewModel.CanSubmit = viewModel.IsOwner && viewModel.Status == "Draft";
             viewModel.CanModerate = viewModel.IsAdmin && viewModel.Status == "PendingApproval";
+            var respons = await likeApiClient.GetLikesAsync(id);
+            if (User.Identity?.IsAuthenticated == true &&viewModel.Status== "Approval")
+            {
+                viewModel.IsLiked = await likeApiClient.IsLikedAsync(id);
+            }
+            else
+            {
+                viewModel.IsLiked = false;
+            }
+            //viewModel.RatingCount 
+            viewModel.LikesCount = respons.Data;
 
             return View(viewModel);
         }

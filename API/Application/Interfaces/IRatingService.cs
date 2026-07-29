@@ -6,5 +6,6 @@
         Task<RatingDetailsDto> UpdateRatingAsync(int postId, UpdateRatingDto ratingDto, int userId);
         Task<double> AvgRatingAsync(int postId);
         Task<List<RatingDetailsDto>> GetAuthorRatingsAsync(int userId);
+        Task<bool> DeleteRatingAsync(int postId, int userId);
     }
 }

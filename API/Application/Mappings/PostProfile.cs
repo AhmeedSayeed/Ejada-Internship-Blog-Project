@@ -21,6 +21,8 @@ public class PostProfile : Profile
             opt => opt.MapFrom(src => src.Content))
         .ForCtorParam("Category",
             opt => opt.MapFrom(src => src.Category != null ? src.Category.Name : null))
+        .ForCtorParam("LikesCount",
+            opt => opt.MapFrom(src => src.Likes.Count))
         .ForCtorParam("LastUpdatedAt",
             opt => opt.MapFrom(src => src.LastUpdatedAt));
 
