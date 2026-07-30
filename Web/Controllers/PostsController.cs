@@ -12,6 +12,8 @@ namespace Web.Controllers
     public class PostsController(IPostsApiClient postsApiClient,
         IUserProfileApiClient userProfileApiClient, ILikeApiClient likeApiClient,
         IRateApiClient rateApiClient,
+        ICategoryApiClient categoryApiClient,
+        ICommentApiClient commentApiClient,
         IMapper mapper) : Controller
     {
         private int? GetCurrentUserId()
@@ -56,7 +58,7 @@ namespace Web.Controllers
                 SortBy = query.SortBy,
                 PostStatus = query.PostStatus
             };
-
+           
             if (query.AuthorId.HasValue)
                 viewModel.AuthorName = await GetAuthorNameAsync(query.AuthorId.Value);
 
@@ -100,6 +102,10 @@ namespace Web.Controllers
             viewModel.CanSubmit = viewModel.IsOwner && viewModel.Status == "Draft";
             viewModel.CanModerate = viewModel.IsAdmin && viewModel.Status == "PendingApproval";
             var respons = await likeApiClient.GetLikesAsync(id);
+
+            var comments = await commentApiClient.GetCommentsAsync(id);
+            viewModel.Comments = comments.Data ?? [];
+
             if (User.Identity?.IsAuthenticated == true &&viewModel.Status== "Approved")
             {
                 viewModel.IsLiked = await likeApiClient.IsLikedAsync(id);

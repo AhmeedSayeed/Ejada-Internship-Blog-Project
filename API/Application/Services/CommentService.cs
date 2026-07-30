@@ -44,7 +44,7 @@ namespace Blog_Project.Application.Services
             comment.UserId = userId;
             comment.PostId = postId;
             comment.CreatedAt = DateTime.UtcNow;
-            comment.Status = CommentStatus.PendingApproval;
+            comment.Status = CommentStatus.Approved;
             await _unitOfWork.Repository<Comment, int>().AddAsync(comment);
             await _unitOfWork.SaveChangesAsync();
             var createdComment = await _unitOfWork.Repository<Comment, int>()

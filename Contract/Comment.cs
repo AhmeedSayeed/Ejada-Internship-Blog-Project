@@ -4,8 +4,8 @@ using System.Text;
 
 namespace Contract;
 
-public record CreateCommentDto(string Content, int PostId, int UserId, int? ParentCommentId);
-public record UpdateCommentDto(int Id, string Content);
+public record CreateCommentDto(string Content, int? ParentCommentId);
+public record UpdateCommentDto(string Content);
 public record UpdateCommentStatusDto(string Status);
 public record CommentDetailsDto(
     int Id, string Content, int PostId, int UserId,

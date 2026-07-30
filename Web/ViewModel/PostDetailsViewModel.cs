@@ -24,6 +24,7 @@ namespace Web.ViewModel
         public DateTime CreatedAt { get; set; }
         public DateTime LastUpdatedAt { get; set; }
         public IEnumerable<GetPostImageDto> Images { get; set; } = new List<GetPostImageDto>();
+        public List<CommentDetailsDto> Comments { get; set; } = [];
         public int LikesCount { get; set; } = 0;
         public bool IsLiked { get; set; } = false;
 

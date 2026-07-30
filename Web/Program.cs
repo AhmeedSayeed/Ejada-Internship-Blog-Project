@@ -78,6 +78,12 @@ namespace Web
             })
             .AddHttpMessageHandler<ApiAuthHandler>();
 
+            builder.Services.AddHttpClient<ICommentApiClient, CommentApiClient>(client =>
+            {
+                client.BaseAddress = new Uri(apiBaseUrl!);
+            })
+           .AddHttpMessageHandler<ApiAuthHandler>();
+
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddTransient<ApiAuthHandler>();
 

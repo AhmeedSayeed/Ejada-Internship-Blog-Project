@@ -175,6 +175,81 @@
                     }
                 </div>
             }
+            <hr class="my-4" />
+
+            <div class="comments-section">
+                <h3>Comments (@Model.Comments.Count)</h3>
+
+                @if (User.IsInRole("Reader"))
+                {
+                    <form asp-controller="Comments"
+                          asp-action="Create"
+                          asp-route-postId="@Model.Id"
+                          method="post"
+                          class="mb-4">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <textarea name="content"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Write your comment..."
+                                      required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Add Comment
+                        </button>
+                    </form>
+                }
+
+                @if (Model.Comments.Any())
+                {
+                    @foreach (var comment in Model.Comments)
+                    {
+                        <div class="card mb-3">
+                            <div class="card-body">
+
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <strong>@comment.UserName</strong><br />
+                                        <small class="text-muted">
+                                            @comment.CreatedAt.ToString("MMM d, yyyy HH:mm")
+                                        </small>
+                                    </div>
+
+                                    @if (User.IsInRole("Reader"))
+                                    {
+                                        <form asp-controller="Comments"
+                                              asp-action="Delete"
+                                              asp-route-commentId="@comment.Id"
+                                              asp-route-postId="@Model.Id"
+                                              method="post"
+                                              onsubmit="return confirm('Delete this comment?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+
+                                <p class="mb-0">
+                                    @comment.Content
+                                </p>
+
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">No comments yet.</p>
+                }
+            </div>
         </div>
     }
 
