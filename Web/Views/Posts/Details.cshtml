@@ -17,6 +17,10 @@
         <div class="banner banner-error">@TempData["ErrorMessage"]</div>
     }
 
+    <a href="#" id="smartBackBtn" class="back-link" style="margin-bottom: 1.5rem; display: inline-block;">
+        &larr; Back
+    </a>
+
     <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem;">
         <span class="status-badge status-@Model.Status.ToLower()" style="margin-bottom: 0;">@Web.Helpers.StatusDisplay.Format(Model.Status)</span>
     
@@ -179,3 +183,29 @@
     }
 
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const referrer = document.referrer.toLowerCase();
+
+            if (referrer &&
+                !referrer.includes('/posts/details') &&
+                !referrer.includes('/likes') &&
+                !referrer.includes('/rates')) {
+
+                sessionStorage.setItem('postBackUrl', document.referrer);
+            }
+        });
+
+        document.getElementById('smartBackBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+
+            const savedUrl = sessionStorage.getItem('postBackUrl');
+
+            const fallbackUrl = '@Url.Action("Index", "Posts")';
+
+            window.location.href = savedUrl ? savedUrl : fallbackUrl;
+        });
+    </script>
+}
