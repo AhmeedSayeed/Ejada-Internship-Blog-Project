@@ -137,12 +137,17 @@ namespace API.Application.Services
                 throw new Exception(ErrorMessages.RateNotFound);
             }
             _unitOfWork.Repository<Rating, int>().Remove(rate);
-            await _unitOfWork.SaveChangesAsync();
-            post.AvgRating = await _unitOfWork.Repository<Rating, int>()
-            .Query()
-            .Where(r => r.PostId == postId)
-            .AverageAsync(r => r.Score);
             post.RatingCount--;
+            await _unitOfWork.SaveChangesAsync();
+            if (post.RatingCount == 0)
+                post.AvgRating = 0;
+            else
+            {
+                post.AvgRating = await _unitOfWork.Repository<Rating, int>()
+                .Query()
+                .Where(r => r.PostId == postId)
+                .AverageAsync(r => r.Score);
+            }
             await _unitOfWork.SaveChangesAsync();
             return true;
         }
