@@ -76,10 +76,10 @@
 
         <span>@Model.ViewCount views</span>
 
-        @if (!string.IsNullOrEmpty(Model.CategoryName))
+        @* @if (!string.IsNullOrEmpty(Model.CategoryName))
         {
             <span>@Model.CategoryName</span>
-        }
+        } *@
     </div>
 
     @if (User.IsInRole("Reader"))
