@@ -274,3 +274,89 @@
         border-radius: 8px !important;
         margin: 2rem auto !important; /* Forces the smaller image to sit perfectly centered */
     }
+
+   /*Comments Css*/
+.comments-section {
+    margin-top: 40px;
+}
+
+.comments-title {
+    margin-bottom: 20px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.comment-form {
+    margin-bottom: 35px;
+}
+
+.comment-input {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    resize: vertical;
+    font-size: 15px;
+}
+
+.comment-actions {
+    margin-top: 15px;
+}
+
+.comment-card {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.comment-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #222;
+}
+
+.comment-date {
+    margin-top: 3px;
+    font-size: 13px;
+    color: #777;
+}
+
+.comment-content {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #444;
+    word-break: break-word;
+}
+
+.comment-delete {
+    border: none;
+    background: #dc3545;
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+    .comment-delete:hover {
+        background: #bb2d3b;
+    }
+
+.no-comments {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+    border: 1px dashed #ddd;
+    border-radius: 10px;
+}

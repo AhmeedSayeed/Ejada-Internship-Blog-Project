@@ -13,7 +13,6 @@ namespace Web.Controllers
         IUserProfileApiClient userProfileApiClient, ILikeApiClient likeApiClient,
         ICategoryApiClient categoryApiClient,
         IRateApiClient rateApiClient,
-        ICategoryApiClient categoryApiClient,
         ICommentApiClient commentApiClient,
         IMapper mapper) : Controller
     {

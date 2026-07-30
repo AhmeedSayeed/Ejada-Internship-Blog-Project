@@ -179,10 +179,13 @@
                     }
                 </div>
             }
-            <hr class="my-4" />
+            <hr class="my-5" />
 
-            <div class="comments-section">
-                <h3>Comments (@Model.Comments.Count)</h3>
+            <section class="comments-section">
+
+                <h3 class="comments-title">
+                    💬 Comments (@Model.Comments.Count)
+                </h3>
 
                 @if (User.IsInRole("Reader"))
                 {
@@ -190,21 +193,22 @@
                           asp-action="Create"
                           asp-route-postId="@Model.Id"
                           method="post"
-                          class="mb-4">
+                          class="comment-form">
 
                         @Html.AntiForgeryToken()
 
-                        <div class="mb-3">
-                            <textarea name="content"
-                                      class="form-control"
-                                      rows="3"
-                                      placeholder="Write your comment..."
-                                      required></textarea>
+                        <textarea name="content"
+                                  class="comment-input"
+                                  rows="4"
+                                  placeholder="Write your comment..."
+                                  required></textarea>
+
+                        <div class="comment-actions">
+                            <button type="submit" class="btn btn-primary">
+                                Post Comment
+                            </button>
                         </div>
 
-                        <button type="submit" class="btn btn-primary">
-                            Add Comment
-                        </button>
                     </form>
                 }
 
@@ -212,48 +216,57 @@
                 {
                     @foreach (var comment in Model.Comments)
                     {
-                        <div class="card mb-3">
-                            <div class="card-body">
+                        var userName = string.IsNullOrWhiteSpace(comment.UserName)
+                            ? "Unknown"
+                            : comment.UserName;
 
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <div>
-                                        <strong>@comment.UserName</strong><br />
-                                        <small class="text-muted">
-                                            @comment.CreatedAt.ToString("MMM d, yyyy HH:mm")
-                                        </small>
+                        <div class="comment-card">
+
+                            <div class="comment-header">
+
+                                <div class="comment-info">
+                                    <div class="comment-name">
+                                        @userName
                                     </div>
 
-                                    @if (User.IsInRole("Reader"))
-                                    {
-                                        <form asp-controller="Comments"
-                                              asp-action="Delete"
-                                              asp-route-commentId="@comment.Id"
-                                              asp-route-postId="@Model.Id"
-                                              method="post"
-                                              onsubmit="return confirm('Delete this comment?');">
-
-                                            @Html.AntiForgeryToken()
-
-                                            <button class="btn btn-sm btn-outline-danger">
-                                                Delete
-                                            </button>
-                                        </form>
-                                    }
+                                    <div class="comment-date">
+                                        @comment.CreatedAt.ToString("MMM dd, yyyy")
+                                    </div>
                                 </div>
 
-                                <p class="mb-0">
-                                    @comment.Content
-                                </p>
+                                @if (User.Identity?.Name == comment.UserName || User.IsInRole("Admin"))
+                                {
+                                    <form asp-controller="Comments"
+                                          asp-action="Delete"
+                                          asp-route-commentId="@comment.Id"
+                                          asp-route-postId="@Model.Id"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit" class="comment-delete">
+                                            Delete
+                                        </button>
+                                    </form>
+                                }
 
                             </div>
+
+                            <div class="comment-content">
+                                @comment.Content
+                            </div>
+
                         </div>
                     }
                 }
                 else
                 {
-                    <p class="text-muted">No comments yet.</p>
+                    <div class="no-comments">
+                        No comments yet. Be the first one 👋
+                    </div>
                 }
-            </div>
+
+            </section>
         </div>
     }
 

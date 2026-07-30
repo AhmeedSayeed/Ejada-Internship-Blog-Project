@@ -2,6 +2,7 @@
 using API.Domain.Constants;
 using API.Domain.Enums;
 using Blog_Project.Application.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace Blog_Project.Application.Services
 {
@@ -86,9 +87,14 @@ namespace Blog_Project.Application.Services
             {
                 throw new Exception(ErrorMessages.PostNotFound);
             }
-            var Comments = await _unitOfWork.Repository<Comment, int>()
-                .FindAsync(c => c.PostId == postId&&c.Status==CommentStatus.Approved);
-            return _mapper.Map<List<CommentDetailsDto>>(Comments);
+            var comments = await _unitOfWork.Repository<Comment, int>()
+             .Query()
+             .Where(c => c.PostId == postId &&
+                         c.Status == CommentStatus.Approved)
+             .Include(c => c.User)
+             .ToListAsync();
+
+            return _mapper.Map<List<CommentDetailsDto>>(comments);
         }
 
         public async Task<CommentDetailsDto?> FlagCommentAsync(int CommentId)
