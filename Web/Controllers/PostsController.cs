@@ -11,6 +11,7 @@ namespace Web.Controllers
 {
     public class PostsController(IPostsApiClient postsApiClient,
         IUserProfileApiClient userProfileApiClient, ILikeApiClient likeApiClient,
+        ICategoryApiClient categoryApiClient,
         IRateApiClient rateApiClient,
         ICategoryApiClient categoryApiClient,
         ICommentApiClient commentApiClient,

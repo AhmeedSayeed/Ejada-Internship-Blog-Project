@@ -6,6 +6,7 @@ using API.Domain.Models;
 using Microsoft.AspNetCore.Identity;
 using API.Application.DTOs;
 using API.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 namespace API.Application.Services
 {
     public class UserProfileService(UserManager<ApplicationUser> userManager, IUnitOfWork unitOfWork,
@@ -13,8 +14,18 @@ namespace API.Application.Services
     {
         public async Task<Result<MyProfileResponseDto>> GetMyProfileAsync(int userId)
         {
-            var user = await unitOfWork.Repository<ApplicationUser, int>()
-                .GetByIdAsync(userId, includes: u => u.Posts.Where(p => p.AuthorId == userId).OrderByDescending(p => p.CreatedAt).Take(5));
+            var user = await unitOfWork.Repository<ApplicationUser, int>().Query()
+                        .Include(u => u.Posts
+                            .Where(p => p.AuthorId == userId)
+                            .OrderByDescending(p => p.CreatedAt)
+                            .Take(5))
+                            .ThenInclude(p => p.Category)
+                        .Include(u => u.Posts
+                            .Where(p => p.AuthorId == userId)
+                            .OrderByDescending(p => p.CreatedAt)
+                            .Take(5))
+                            .ThenInclude(p => p.Likes)
+                        .FirstOrDefaultAsync(u => u.Id == userId);
 
             if (user is null)
                 return Result<MyProfileResponseDto>.Failure(new Error("User.NotFound", "The user with the specified ID does not exist."));
@@ -81,8 +92,18 @@ namespace API.Application.Services
 
         public async Task<Result<PublicProfileResponseDto>> GetPublicProfileAsync(int targetUserId)
         {
-            var user = await unitOfWork.Repository<ApplicationUser, int>()
-                .GetByIdAsync(targetUserId, includes: u => u.Posts.Where(p => p.AuthorId == targetUserId && p.Status == PostStatus.Approved).OrderByDescending(p => p.CreatedAt).Take(5));
+            var user = await unitOfWork.Repository<ApplicationUser, int>().Query()
+                        .Include(u => u.Posts
+                            .Where(p => p.AuthorId == targetUserId && p.Status == PostStatus.Approved)
+                            .OrderByDescending(p => p.CreatedAt)
+                            .Take(5))
+                            .ThenInclude(p => p.Category)
+                        .Include(u => u.Posts
+                            .Where(p => p.AuthorId == targetUserId && p.Status == PostStatus.Approved)
+                            .OrderByDescending(p => p.CreatedAt)
+                            .Take(5))
+                            .ThenInclude(p => p.Likes)
+                        .FirstOrDefaultAsync(u => u.Id == targetUserId);
 
             if (user is null)
                 return Result<PublicProfileResponseDto>.Failure(new Error("User.NotFound", "The user with the specified ID does not exist."));

@@ -48,6 +48,7 @@ public record PostDetailsDto(
     int ViewCount,
     double AvgRating,
     int RatingCount,
+    int LikesCount,
     PostStatus Status,
     DateTime? SubmittedAt,
     DateTime? PublishedAt,

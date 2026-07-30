@@ -10,7 +10,7 @@ namespace Web.Controllers
     {
         public async Task<IActionResult> Index()
         {
-            var response = await postsApiClient.GetPostsAsync(new PostQueryDto(Page: 1, PageSize: 3, SortBy: "recent"));
+            var response = await postsApiClient.GetPostsAsync(new PostQueryDto(Page: 1, PageSize: 3, SortBy: "recent", PostStatus: "Approved"));
             var featured = response.IsSuccess ? response.Data?.Items : null;
             return View(featured ?? new List<PostDto>());
         }
